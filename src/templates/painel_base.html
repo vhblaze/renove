@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block topo %}
+<header class="topo">
+  <a class="marca" href="/painel/">Renove</a>
+  <nav aria-label="Menu da Ana">
+    <a href="/painel/">Agenda</a>
+    {# Frente 4: contador de pedidos pendentes em TODAS as telas da Ana (RF-10), ex.:
+       <a href="/painel/pedidos/">Pedidos <span class="contador" id="contador-pendentes">3</span></a> #}
+    <a href="/painel/configuracao/">Configuração</a>
+    <button type="button" class="link" id="sair">Sair</button>
+  </nav>
+</header>
+{% endblock %}
+{% block scripts %}
+<script>
+  document.getElementById("sair").addEventListener("click", async function () {
+    try { await Renove.api("POST", "/api/auth/logout"); } catch (e) { /* sessão já expirada */ }
+    window.location.href = "/entrar/";
+  });
+</script>
+{% block scripts_painel %}{% endblock %}
+{% endblock %}

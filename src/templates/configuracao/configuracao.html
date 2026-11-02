@@ -1,0 +1,41 @@
+{% extends "painel_base.html" %}
+{% load static %}
+{% block titulo %}Configuração · Renove{% endblock %}
+{% block conteudo %}
+<h1>Configuração</h1>
+
+<section class="cartao" aria-labelledby="t-funcionamento">
+  <h2 id="t-funcionamento">Horário de funcionamento</h2>
+  <p class="suave">Dia sem período fica fechado. Se houver agendamentos futuros fora do novo horário, a mudança é recusada e eles são listados.</p>
+  <div id="funcionamento"></div>
+  <div id="msg-funcionamento" class="msg" role="alert" aria-live="polite"></div>
+  <button type="button" id="salvar-funcionamento">Salvar funcionamento</button>
+</section>
+
+<section class="cartao" aria-labelledby="t-parametros">
+  <h2 id="t-parametros">Regras e contato</h2>
+  <p class="suave">Mudanças valem para <strong>novas</strong> operações; nada que já existe é alterado.</p>
+  <div id="parametros" class="grade-2"></div>
+  <div id="msg-parametros" class="msg" role="alert" aria-live="polite"></div>
+  <button type="button" id="salvar-parametros">Salvar regras e contato</button>
+</section>
+
+<section class="cartao" aria-labelledby="t-servicos">
+  <h2 id="t-servicos">Serviços</h2>
+  <p class="suave">Preço e duração novos valem só para novos agendamentos. Desativar tira do site e mantém o histórico.</p>
+  <div id="servicos"></div>
+  <div id="msg-servicos" class="msg" role="alert" aria-live="polite"></div>
+  <button type="button" class="secundario" id="novo-servico">+ Novo serviço</button>
+</section>
+
+<section class="cartao" aria-labelledby="t-planos">
+  <h2 id="t-planos">Planos de combo</h2>
+  <p class="suave">Mudanças valem só para novas vendas. Combos já vendidos mantêm a validade original.</p>
+  <div id="planos"></div>
+  <div id="msg-planos" class="msg" role="alert" aria-live="polite"></div>
+  <button type="button" class="secundario" id="novo-plano">+ Novo plano</button>
+</section>
+{% endblock %}
+{% block scripts_painel %}
+<script src="{% static 'js/configuracao.js' %}"></script>
+{% endblock %}

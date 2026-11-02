@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block titulo %}Recuperar senha · Renove{% endblock %}
+{% block classe_main %}estreito{% endblock %}
+{% block conteudo %}
+<div class="cartao" id="passo-form">
+  <h1>Recuperar senha</h1>
+  <p class="suave">Use o código de recuperação que você recebeu na implantação do sistema.</p>
+  <form id="form-recuperar" novalidate>
+    <label for="email">E-mail</label>
+    <input id="email" name="email" type="email" autocomplete="username" inputmode="email" required>
+    <label for="codigo">Código de recuperação</label>
+    <input id="codigo" name="codigo" type="text" autocomplete="off" autocapitalize="characters" placeholder="XXXX-XXXX-XXXX-XXXX" required>
+    <label for="nova_senha">Senha nova (mínimo 10 caracteres)</label>
+    <input id="nova_senha" name="nova_senha" type="password" autocomplete="new-password" minlength="10" required>
+    <div id="msg" class="msg" role="alert" aria-live="polite"></div>
+    <button type="submit" class="largo">Redefinir senha</button>
+  </form>
+  <p><a href="/entrar/">Voltar</a></p>
+</div>
+
+<div class="cartao" id="passo-codigo" hidden>
+  <h1>Senha redefinida</h1>
+  <div class="msg aviso">
+    O código antigo foi usado. Guarde este <strong>novo código de recuperação</strong> em local seguro:
+    ele não será mostrado de novo.
+  </div>
+  <div class="codigo" id="novo-codigo"></div>
+  <p><a class="botao" href="/entrar/">Ir para o login</a></p>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  Renove.ligarFormulario(
+    document.getElementById("form-recuperar"),
+    async function (dados) {
+      const r = await Renove.api("POST", "/api/auth/recuperacao", dados);
+      document.getElementById("novo-codigo").textContent = r.novo_codigo_recuperacao;
+      document.getElementById("passo-form").hidden = true;
+      document.getElementById("passo-codigo").hidden = false;
+    },
+    document.getElementById("msg")
+  );
+</script>
+{% endblock %}

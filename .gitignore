@@ -1,0 +1,44 @@
+# Segredos e configuração local (NUNCA commitar)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# Dependências e builds (comuns às stacks cogitadas)
+node_modules/
+dist/
+build/
+out/
+.next/
+.nuxt/
+coverage/
+__pycache__/
+*.pyc
+.venv/
+venv/
+bin/
+obj/
+target/
+*.class
+
+# Banco local e logs
+*.sqlite
+*.sqlite3
+*.db
+*.log
+logs/
+
+# Editores e sistema
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# Ferramentas e builds Python
+.pytest_cache/
+.ruff_cache/
+staticfiles/

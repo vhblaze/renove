@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: renove
+          POSTGRES_PASSWORD: renove
+          POSTGRES_DB: renove
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U renove -d renove"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      # Banco REAL: os testes de concorrência (CT-07, CT-08, CT-20) não valem em SQLite/memória.
+      DATABASE_URL: postgres://renove:renove@localhost:5432/renove
+      DEBUG: "1"
+    defaults:
+      run:
+        working-directory: src
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: src/requirements-dev.txt
+
+      - name: Instalar dependências
+        run: pip install -r requirements-dev.txt
+
+      - name: Lint (ruff)
+        run: ruff check .
+
+      - name: Migrações em dia (nenhuma mudança de modelo sem migração)
+        run: python manage.py makemigrations --check --dry-run
+
+      - name: Verificação de implantação
+        run: python manage.py check --deploy
+        env:
+          DEBUG: "0"
+          SECRET_KEY: chave-de-ci-longa-e-aleatoria-apenas-para-verificar-a-configuracao-0123456789
+          ALLOWED_HOSTS: renove.exemplo.com
+
+      - name: Testes
+        run: pytest

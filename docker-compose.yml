@@ -1,0 +1,21 @@
+# Banco local para desenvolvimento e testes de concorrência (PostgreSQL real, não SQLite).
+#   docker compose up -d db
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: renove
+      POSTGRES_PASSWORD: renove
+      POSTGRES_DB: renove
+    ports:
+      - "5432:5432"
+    volumes:
+      - renove_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U renove -d renove"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  renove_pg:
