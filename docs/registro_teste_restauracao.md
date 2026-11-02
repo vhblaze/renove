@@ -7,7 +7,7 @@ Um teste por linha da tabela-resumo; acrescente o detalhe de cada um abaixo. Pro
 | # | Data | Ambiente | Origem do dump | Resultado | Responsável |
 |---|---|---|---|---|---|
 | 1 | 01/11/2026 | Desenvolvimento (PostgreSQL 16 em contêiner, cliente 16.15) | `pg_dump` do banco local com carga inicial | **APROVADO** (17 tabelas, 99 linhas, 22 migrações, idênticas) | Frente 1 (automatizado) |
-| 2 |  | CI (workflow *Teste de restauração de backup*) | banco do serviço do CI | _preencher com o link da execução_ |  |
+| 2 | 02/11/2026 | CI (workflow *Teste de restauração de backup*, PostgreSQL 16 + cliente 16) | banco do serviço do CI com carga inicial e a conta da Ana | **APROVADO** (17 tabelas idênticas; `contas_usuario` 1, `catalogo_servico` 3, 22 migrações; dump de 45 KB) — [execução](https://github.com/vhblaze/renove/actions/runs/41373887526) | Automatizado (CI) |
 | 3 |  | Homologação | backup do workflow `backup-diario` | _pendente_ |  |
 | 4 |  | **Produção (antes da entrega)** | backup do workflow `backup-diario` | _pendente_ |  |
 
