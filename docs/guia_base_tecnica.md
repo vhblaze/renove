@@ -154,11 +154,14 @@ Atrás de proxy, `CONFIAR_X_FORWARDED_FOR=1` (usa o último IP da lista).
 texto ≥ 16 px; cores são *tokens* em `:root` (identidade visual será combinada com a cliente — Q-12).
 **Frente 4:** o contador de pedidos pendentes deve ir no menu de `painel_base.html` (há um comentário no ponto certo).
 
-## 5. Implantação (resumo para a Sprint 0 / Buffer)
+## 5. Implantação
 
-1. Variáveis de ambiente de produção: ver `.env.example` (`SECRET_KEY`, `DATABASE_URL`, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, `CONFIAR_PROXY_HTTPS`, `CRON_TOKEN`).
-2. `pip install -r requirements.txt` · `python manage.py migrate` · `python manage.py collectstatic --noinput` · `gunicorn renove.wsgi`.
-3. `python manage.py carga_inicial --whatsapp ... --email-avisos ...` e `python manage.py criar_ana --email ...` (entregar à Ana a senha temporária e o **código de recuperação**).
-4. Cron externo gratuito chamando `POST /api/interno/rotinas` a cada 5 min; monitor externo em `GET /api/saude` (RNF-07).
-5. Backup: ou o backup gerenciado do provedor do banco (preferível em plano gratuito) ou `BACKUP_DIR` + `pg_dump` (rotina `backup_banco`, 03:00, retenção de 7 dias).
-   **Teste a restauração e registre** (RNF-16).
+Passo a passo completo, com os limites dos planos gratuitos e as fontes: [`guia_deploy_homologacao.md`](guia_deploy_homologacao.md)
+(Render + Neon + UptimeRobot + cron-job.org). Backup e restauração: [`guia_backup_restauracao.md`](guia_backup_restauracao.md).
+Resumo do que o código espera em produção:
+
+- **Variáveis:** `.env.example` lista todas. Obrigatórias: `SECRET_KEY`, `DATABASE_URL`, `ALLOWED_HOSTS` (ou `RENDER_EXTERNAL_HOSTNAME`), `CSRF_TRUSTED_ORIGINS`. Atrás de proxy: `CONFIAR_PROXY_HTTPS`, `CONFIAR_X_FORWARDED_FOR` e `PROXIES_CONFIAVEIS`, **a conferir com `GET /api/interno/ip`**.
+- **Comandos:** `pip install -r requirements.txt` · `collectstatic --noinput` · `migrate --noinput` · `gunicorn renove.wsgi` · uma vez: `carga_inicial` e `criar_ana` (entregar à Ana a senha temporária e o **código de recuperação**).
+- **Rotinas:** um cron externo chama `POST /api/interno/rotinas` (cabeçalho `X-Cron-Token`). O intervalo depende do banco (veja a seção 3 do guia de deploy).
+- **Monitor:** `GET /api/saude` (não consulta o banco; `?banco=1` consulta).
+- **Versão do Python:** `.python-version` (3.13, a testada no CI).
