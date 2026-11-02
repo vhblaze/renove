@@ -141,6 +141,14 @@ Se uma rotina falhar, o erro fica em `ExecucaoRotina.ultimo_erro` e ela é tenta
 Já configurado: **20 `POST /api/publico/solicitacoes` por hora por IP** (RNF-09). O IP é guardado só como hash.
 Atrás de proxy, `CONFIAR_X_FORWARDED_FOR=1` (usa o último IP da lista).
 
+### Segurança que a base já aplica (veja [`seguranca_revisao_f1.md`](seguranca_revisao_f1.md))
+- **`/admin/` só existe em desenvolvimento** (`ADMIN_HABILITADO`): o login dele burlaria o bloqueio de 5 falhas/15 min da Ana.
+- **Limite por IP** em `POST` de `/api/publico/solicitacoes` (20/h), `/api/auth/login` (30/h), `/api/auth/recuperacao` (10/h) e `/api/interno/rotinas` (60/h). Para novas rotas, acrescente em `settings.LIMITES_REQUISICAO`.
+- **`Cache-Control: no-store`** em tudo sob `/api/` e nas páginas da Ana. Se um endpoint público puder ser cacheado (ex.: catálogo), defina o `Cache-Control` na própria resposta e o middleware respeita.
+- **Corpo de requisição limitado a 64 KiB** (`DATA_UPLOAD_MAX_MEMORY_SIZE`). Se algum endpoint futuro precisar de mais, trate o caso específico.
+- **Token da Minha área nunca nos logs:** o filtro `core.logs.MascararTokens` troca `/area/<token>` por `/area/***`. Não registre o token por conta própria (nem em `print`, nem em mensagens de exceção).
+- **Teste de "nega por padrão":** `tests/test_seguranca.py` varre todas as rotas `/api/` e falha se uma rota nova responder a anônimo. Rota pública legítima: acrescente em `ABERTAS` no mesmo PR e justifique no code review.
+
 ### Telas
 `templates/base.html` (público) e `templates/painel_base.html` (Ana: menu + sair). `static/css/renove.css` já traz alvos de toque ≥ 44 px e
 texto ≥ 16 px; cores são *tokens* em `:root` (identidade visual será combinada com a cliente — Q-12).
