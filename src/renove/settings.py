@@ -81,7 +81,17 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "core.middleware.LimiteRequisicoesMiddleware",
+    "core.middleware.SemCacheMiddleware",
 ]
+
+# Os corpos JSON do sistema são minúsculos; o padrão do Django (2,5 MB) é folgado demais para
+# endpoints públicos. Só vale de verdade com o DRF >= 3.18.3 (versões antigas ignoravam o limite).
+DATA_UPLOAD_MAX_MEMORY_SIZE = 64 * 1024
+
+# O /admin/ do Django tem login PRÓPRIO, sem o bloqueio de 5 falhas/15 min da Ana (RNF-08):
+# ficaria como porta dos fundos para força bruta. Por isso só existe em desenvolvimento, a menos
+# que alguém ligue de propósito (ADMIN_HABILITADO=1) e por tempo limitado.
+ADMIN_HABILITADO = env_bool("ADMIN_HABILITADO", DEBUG)
 
 ROOT_URLCONF = "renove.urls"
 WSGI_APPLICATION = "renove.wsgi.application"
@@ -105,13 +115,17 @@ TEMPLATES = [
 # PostgreSQL é o banco do projeto (intervalos e restrição de exclusão — seção 10.2).
 # Local: `docker compose up -d db` (veja docker-compose.yml).
 
+# Fora do modo dev o banco precisa ser informado de propósito: um padrão "renove:renove@localhost"
+# silencioso em produção esconderia erro de configuração.
+DATABASE_URL = os.environ.get("DATABASE_URL", "")
+if not DATABASE_URL:
+    if DEBUG:
+        DATABASE_URL = "postgres://renove:renove@localhost:5432/renove"
+    else:
+        raise ImproperlyConfigured("Defina a variável de ambiente DATABASE_URL (veja .env.example).")
+
 DATABASES = {
-    "default": dj_database_url.config(
-        env="DATABASE_URL",
-        default="postgres://renove:renove@localhost:5432/renove",
-        conn_max_age=60,
-        conn_health_checks=True,
-    )
+    "default": dj_database_url.parse(DATABASE_URL, conn_max_age=60, conn_health_checks=True)
 }
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
@@ -202,6 +216,12 @@ LIMITES_REQUISICAO = [
         "maximo": 20,
         "janela_s": 3600,
     },
+    # O bloqueio do login é por e-mail (exigência da especificação) e permite travar a Ana de
+    # propósito; estes limites por IP encarecem a força bruta e o abuso, sem substituir o bloqueio.
+    {"nome": "login", "metodo": "POST", "prefixo": "/api/auth/login", "maximo": 30, "janela_s": 3600},
+    {"nome": "recuperacao", "metodo": "POST", "prefixo": "/api/auth/recuperacao", "maximo": 10, "janela_s": 3600},
+    # O cron externo chama a cada ~5 min (12/h); sobra margem para disparos manuais.
+    {"nome": "cron", "metodo": "POST", "prefixo": "/api/interno/rotinas", "maximo": 60, "janela_s": 3600},
 ]
 # Ative só atrás de um proxy confiável: usa o ÚLTIMO IP de X-Forwarded-For (o que o proxy anexou).
 CONFIAR_X_FORWARDED_FOR = env_bool("CONFIAR_X_FORWARDED_FOR", False)
@@ -216,6 +236,8 @@ BACKUP_RETENCAO_DIAS = env_int("BACKUP_RETENCAO_DIAS", 7)
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
-    "handlers": {"console": {"class": "logging.StreamHandler"}},
+    # O token da Minha área viaja no caminho da URL (contrato 13.2) e nunca pode ir para o log (RNF-09).
+    "filters": {"mascarar_tokens": {"()": "core.logs.MascararTokens"}},
+    "handlers": {"console": {"class": "logging.StreamHandler", "filters": ["mascarar_tokens"]}},
     "root": {"handlers": ["console"], "level": os.environ.get("LOG_LEVEL", "INFO")},
 }
