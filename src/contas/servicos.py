@@ -1,5 +1,7 @@
 """Regras de autenticação da Ana (UC06, RNF-08, D-11)."""
 
+import hashlib
+import hmac
 import secrets
 from datetime import timedelta
 
@@ -23,6 +25,17 @@ MSG_CODIGO = "Não foi possível recuperar a senha com os dados informados."
 
 def normalizar_email(email: str) -> str:
     return (email or "").strip().lower()
+
+
+def chave_tentativa(tipo: str, email: str) -> str:
+    """Chave do bloqueio: "<tipo>:<HMAC do e-mail>".
+
+    Não usa o e-mail "cru": (1) um e-mail de 254 caracteres estouraria o campo `chave` (200) no
+    PostgreSQL, gerando erro 500 e deixando a falha SEM contar para o bloqueio; (2) assim não
+    guardamos e-mails digitados por quem erra o login (LGPD, princípio da necessidade).
+    """
+    assinatura = hmac.new(settings.SECRET_KEY.encode(), email.encode(), hashlib.sha256).hexdigest()
+    return f"{tipo}:{assinatura}"
 
 
 # ---- Bloqueio por tentativas ------------------------------------------------
@@ -62,7 +75,7 @@ def _exigir_nao_bloqueado(chave: str) -> None:
 
 def autenticar_ana(request, email: str, senha: str) -> Usuario:
     email = normalizar_email(email)
-    chave = f"login:{email}"
+    chave = chave_tentativa("login", email)
     _exigir_nao_bloqueado(chave)  # vale para e-mails inexistentes também (não revela nada)
     usuario = authenticate(request, username=email, password=senha)
     if usuario is None or not usuario.is_staff:
@@ -113,7 +126,7 @@ def trocar_senha(usuario: Usuario, senha_atual: str, nova_senha: str) -> None:
 def recuperar_senha(email: str, codigo: str, nova_senha: str) -> str:
     """Redefine a senha com o código de recuperação. Devolve um NOVO código (o antigo é consumido)."""
     email = normalizar_email(email)
-    chave = f"recuperacao:{email}"
+    chave = chave_tentativa("recuperacao", email)
     _exigir_nao_bloqueado(chave)
 
     usuario = Usuario.objects.filter(email=email, is_staff=True, is_active=True).first()
@@ -131,7 +144,7 @@ def recuperar_senha(email: str, codigo: str, nova_senha: str) -> str:
         usuario.save(update_fields=["password", "deve_trocar_senha"])
         novo_codigo = definir_codigo_recuperacao(usuario)
         limpar_falhas(chave)
-        limpar_falhas(f"login:{email}")  # quem recupera a senha sai do bloqueio de login
+        limpar_falhas(chave_tentativa("login", email))  # quem recupera a senha sai do bloqueio de login
     return novo_codigo
 
 

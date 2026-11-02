@@ -52,7 +52,8 @@ class Usuario(AbstractBaseUser, PermissionsMixin):
 class TentativaAutenticacao(models.Model):
     """Falhas de login/recuperação para o bloqueio temporário (5 falhas em 15 min)."""
 
-    chave = models.CharField(max_length=200)  # "login:<email>" ou "recuperacao:<email>"
+    # "login:<hmac-sha256 do e-mail>" ou "recuperacao:<...>" (74 a 78 caracteres; veja servicos.chave_tentativa)
+    chave = models.CharField(max_length=200)
     criado_em = models.DateTimeField()
 
     class Meta:
