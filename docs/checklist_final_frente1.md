@@ -12,12 +12,15 @@ Legenda: ✅ feito e verificado · ⬜ pendente (ação humana) · ⚠️ decis�
 | 3 | #3 `feat/f1-restauracao-backup` | Teste de restauração, backup externo criptografado, guia e registro | ✅ |
 | 4 | #4 `docs/f1-readme-setup` | README testado do zero, `PORTA_BANCO` | ✅ |
 | 5 | #5 `feat/f1-deploy-homologacao` | Guia de deploy gratuito, `render.yaml`, IP atrás de proxy (**base: #2**) | ✅ |
-| 6 | #6 `docs/f1-checklist-final` | Este checklist (**base: #5**) | — |
+| 6 | #6 `docs/f1-checklist-final` | Este checklist (**base: #5**) | ✅ |
+| 7 | #7 `feat/f2-motor-agenda` | **Frente 2 (motor da agenda)** adiantada: horários livres, reserva sem conflito, ciclo de vida, bloqueios (**base: #6**) | ✅ |
 
-- **Ordem sugerida:** #1 → #2 → #3 → #4 → #5 → #6. Os PRs #5 e #6 são empilhados: integre na ordem e apague cada branch ao integrar (o GitHub passa a base do seguinte para `main`).
+- **Ordem sugerida:** #1 → #2 → #3 → #4 → #5 → #6 → #7. Os PRs #5, #6 e #7 são empilhados: integre na ordem e apague cada branch ao integrar (o GitHub passa a base do seguinte para `main`).
 - Simulei a integração de todos na `main`: **sem conflitos**, 172 testes passando em SQLite e **177 em PostgreSQL 16** (1 pulado: o teste exclusivo de banco não-PostgreSQL).
 - ⬜ Cada PR precisa de **1 revisor de outra frente** (CONTRIBUTING). O código foi gerado com IA: **quem submeter precisa conseguir explicar cada trecho** (veja a seção "Como defender" em cada PR).
 - ⬜ Depois de integrar: conferir se o CI da `main` ficou verde e os workflows *Teste de restauração* e *Auditoria de dependências* rodaram.
+
+> **Frente 2:** o PR #7 entrega o motor da agenda (328 testes em PostgreSQL, concorrência validada por mutação). Quem pegar a Frente 2 no grupo deve **partir dele** e ler [`agenda_contrato.md`](agenda_contrato.md); os endpoints de aprovar/recusar/cancelar/realizado/falta/remarcar ficam para a Frente 4, e o débito de combo para a Frente 5.
 
 ## 2. Decisões (⚠️)
 
