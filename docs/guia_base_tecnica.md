@@ -4,30 +4,11 @@ Para quem vai escrever código nas Frentes 2 a 6. Stack: **Python 3.12+ · Djang
 
 ## 1. Rodando na sua máquina
 
+O passo a passo (com o que fazer quando der erro) fica no [README](../README.md#como-rodar-na-sua-máquina-cerca-de-10-minutos), para existir num lugar só. O que o README não repete:
+
 ```bash
-# 1) Banco PostgreSQL (precisa do Docker). Sem Docker, veja "SQLite" abaixo.
-docker compose up -d db
-
-# 2) Ambiente Python
-cd src
-python -m venv .venv
-.venv\Scripts\activate            # Windows   (Linux/macOS: source .venv/bin/activate)
-pip install -r requirements-dev.txt
-
-# 3) Configuração: copie .env.example (na raiz do repo) para .env — os valores padrão já servem.
-copy ..\.env.example ..\.env      # Linux/macOS: cp ../.env.example ../.env
-
-# 4) Banco, dados iniciais e a conta da Ana
-python manage.py migrate
-python manage.py carga_inicial --whatsapp "(34) 99999-0000"
-python manage.py criar_ana --email voce@exemplo.com   # mostra senha temporária e código de recuperação
-
-# 5) Rodar
-python manage.py runserver        # http://localhost:8000/entrar/
-
-# 6) Testes e lint
-pytest
-ruff check .
+python manage.py carga_inicial --whatsapp "(34) 99999-0000" --email-avisos ana@exemplo.com   # opcional: contato da Ana
+ruff check .                                                                                 # lint (o CI também roda)
 ```
 
 **SQLite (só para teste rápido).** Sem Docker: `DATABASE_URL=sqlite:///dev.sqlite3`. Serve para quase tudo,
