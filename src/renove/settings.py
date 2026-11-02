@@ -53,6 +53,12 @@ ALLOWED_HOSTS = env_lista(
 )
 CSRF_TRUSTED_ORIGINS = env_lista("CSRF_TRUSTED_ORIGINS")
 
+# O Render define RENDER_EXTERNAL_HOSTNAME (ex.: renove.onrender.com) em todo serviço web.
+_host_render = os.environ.get("RENDER_EXTERNAL_HOSTNAME", "")
+if _host_render:
+    ALLOWED_HOSTS.append(_host_render)
+    CSRF_TRUSTED_ORIGINS.append(f"https://{_host_render}")
+
 # --- Aplicações --------------------------------------------------------------
 
 INSTALLED_APPS = [
@@ -222,9 +228,13 @@ LIMITES_REQUISICAO = [
     {"nome": "recuperacao", "metodo": "POST", "prefixo": "/api/auth/recuperacao", "maximo": 10, "janela_s": 3600},
     # O cron externo chama a cada ~5 min (12/h); sobra margem para disparos manuais.
     {"nome": "cron", "metodo": "POST", "prefixo": "/api/interno/rotinas", "maximo": 60, "janela_s": 3600},
+    {"nome": "diagnostico_ip", "metodo": "GET", "prefixo": "/api/interno/ip", "maximo": 30, "janela_s": 3600},
 ]
 # Ative só atrás de um proxy confiável: usa o ÚLTIMO IP de X-Forwarded-For (o que o proxy anexou).
 CONFIAR_X_FORWARDED_FOR = env_bool("CONFIAR_X_FORWARDED_FOR", False)
+# Quantos proxies confiáveis existem entre o cliente e o Django (hospedagem + CDN...). O IP do
+# cliente é a N-ésima entrada de X-Forwarded-For contada do fim. Descubra com GET /api/interno/ip.
+PROXIES_CONFIAVEIS = max(1, env_int("PROXIES_CONFIAVEIS", 1))
 
 # --- Rotinas agendadas e backup ---------------------------------------------
 
