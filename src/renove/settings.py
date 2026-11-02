@@ -74,6 +74,9 @@ INSTALLED_APPS = [
     "contas",
     "catalogo",
     "configuracao",
+    # Frente 2 (o esqueleto de `clientes` é da Frente 5; a agenda precisa dele)
+    "clientes",
+    "agenda",
     # As demais frentes adicionam seus apps aqui (agenda, clientes, combos, ...)
 ]
 

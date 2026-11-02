@@ -8,6 +8,7 @@ urlpatterns = [
     path("api/auth/", include("contas.urls")),
     path("api/", include("catalogo.urls")),
     path("api/", include("configuracao.urls")),
+    path("api/", include("agenda.urls")),
     # --- Páginas ---
     path("", include("core.urls_paginas")),
     path("", include("contas.urls_paginas")),
