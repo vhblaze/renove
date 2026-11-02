@@ -13,6 +13,15 @@ from core import restauracao
 from core.restauracao import LinhaTabela, Relatorio, comparar_contagens
 
 
+def pular_se_cliente_incompativel():
+    """Runners e máquinas costumam ter um pg_dump de versão diferente do servidor (o do GitHub é o 18).
+    Nesse caso o comando se recusa de propósito; a restauração real é coberta pelo workflow
+    `restauracao-backup`, que instala o cliente da versão certa."""
+    cliente, servidor = restauracao.versao_major_do_cliente(), connection.pg_version // 10000
+    if cliente != servidor:
+        pytest.skip(f"pg_restore {cliente} difere do servidor {servidor}: coberto pelo workflow restauracao-backup")
+
+
 def relatorio(tabelas, **extra):
     base = dict(banco_origem="renove", banco_temporario="renove_restauracao_x", tamanho_dump=1234,
                 segundos_dump=0.5, segundos_restauracao=0.7, tabelas=tabelas, executado_em="02/11/2026 10:00")
@@ -73,6 +82,7 @@ def test_avisa_quando_faltam_as_ferramentas_do_postgres(monkeypatch):
 def test_restauracao_de_verdade_reproduz_o_banco():
     from django.core.management import call_command as chamar
 
+    pular_se_cliente_incompativel()
     chamar("carga_inicial", verbosity=0)
     saida = StringIO()
     chamar("testar_restauracao", stdout=saida)
@@ -90,6 +100,8 @@ def test_apaga_o_banco_temporario_e_mantem_quando_pedido():
     import psycopg
 
     from core import backup
+
+    pular_se_cliente_incompativel()
 
     def temporarios():
         params = backup.parametros_conexao()
