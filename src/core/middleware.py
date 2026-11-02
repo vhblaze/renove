@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.http import JsonResponse
+from django.utils.cache import add_never_cache_headers
 
 from . import limite
 from .erros import corpo_erro
@@ -29,3 +30,23 @@ class LimiteRequisicoesMiddleware:
                     resposta["Retry-After"] = str(espera)
                     return resposta
         return self.get_response(request)
+
+
+class SemCacheMiddleware:
+    """`Cache-Control: no-store` na API e nas páginas da Ana.
+
+    A recuperação de senha devolve um código secreto, e o botão "voltar" depois do logout não pode
+    reexibir telas do painel. Uma view que já define o próprio Cache-Control (ex.: catálogo público
+    da Frente 3) não é sobrescrita.
+    """
+
+    PREFIXOS = ("/api/", "/painel", "/entrar", "/trocar-senha", "/recuperar", "/admin")
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        resposta = self.get_response(request)
+        if request.path.startswith(self.PREFIXOS) and not resposta.has_header("Cache-Control"):
+            add_never_cache_headers(resposta)
+        return resposta
