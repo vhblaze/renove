@@ -221,7 +221,15 @@ def test_handler_de_log_do_projeto_usa_o_filtro():
 
 # ---- Nega por padrão (default-deny) --------------------------------------------------------
 
-ABERTAS = {"/api/saude", "/api/auth/csrf", "/api/auth/login", "/api/auth/recuperacao", "/api/interno/rotinas"}
+ABERTAS = {
+    "/api/saude",
+    "/api/auth/csrf",
+    "/api/auth/login",
+    "/api/auth/recuperacao",
+    "/api/interno/rotinas",
+    "/api/interno/ip",
+    "/api/publico/disponibilidade",  # Frente 2: só janelas livres, sem dados de clientes (RN-25, CT-33)
+}
 
 
 def _rotas_da_api():
@@ -241,6 +249,7 @@ def _rotas_da_api():
         if not rota.startswith("api/"):
             continue
         url = rota.replace("(?P<pk>[^/.]+)", "00000000-0000-0000-0000-000000000000")
+        url = url.replace("<uuid:pk>", "00000000-0000-0000-0000-000000000000")
         urls.add("/" + url.replace("^", "").replace("$", "").rstrip("/"))
     return sorted(urls)
 
