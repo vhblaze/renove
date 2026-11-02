@@ -1,9 +1,10 @@
-"""Backup diário do banco com retenção de 7 dias (RNF-16).
+"""Backup do banco com retenção (RNF-16) — a base também usada pelo teste de restauração.
 
 Usa `pg_dump` (precisa estar instalado no ambiente que roda a rotina). O destino
-(`BACKUP_DIR`) precisa ser um disco PERSISTENTE ou sincronizado para fora — em muitas
-hospedagens gratuitas o disco do servidor é efêmero; nesse caso prefira o backup
-gerenciado do próprio provedor do banco e deixe BACKUP_DIR vazio.
+(`BACKUP_DIR`) precisa ser um disco PERSISTENTE ou sincronizado para fora: em hospedagens
+gratuitas (ex.: Render) o disco do servidor é efêmero e apagado a cada deploy/reinício. Nesse
+caso use o backup externo (workflow `backup-diario` do GitHub) e deixe BACKUP_DIR vazio.
+Veja docs/guia_backup_restauracao.md.
 """
 
 import os
@@ -17,6 +18,40 @@ from django.db import connection
 from . import relogio
 
 
+def parametros_conexao() -> dict:
+    """Dados da conexão atual (do DATABASE_URL), no formato que o psycopg e o pg_dump entendem."""
+    cfg = connection.settings_dict
+    return {
+        "host": cfg.get("HOST") or "localhost",
+        "port": int(cfg.get("PORT") or 5432),
+        "user": cfg.get("USER") or "",
+        "password": cfg.get("PASSWORD") or "",
+        "dbname": cfg["NAME"],
+        "sslmode": (cfg.get("OPTIONS") or {}).get("sslmode", ""),
+    }
+
+
+def ambiente_pg(params: dict) -> dict:
+    """Variáveis de ambiente das ferramentas do PostgreSQL. A senha NÃO vai na linha de comando."""
+    env = {**os.environ, "PGPASSWORD": params["password"]}
+    if params["sslmode"]:
+        env["PGSSLMODE"] = params["sslmode"]
+    return env
+
+
+def _argumentos_conexao(params: dict) -> list[str]:
+    return [f"--host={params['host']}", f"--port={params['port']}", f"--username={params['user']}"]
+
+
+def gerar_dump(params: dict, arquivo: Path) -> None:
+    """pg_dump em formato custom (compactado; permite pg_restore seletivo)."""
+    comando = [
+        "pg_dump", "--format=custom", "--no-owner", *_argumentos_conexao(params),
+        f"--file={arquivo}", params["dbname"],
+    ]  # fmt: skip
+    subprocess.run(comando, check=True, env=ambiente_pg(params), capture_output=True, timeout=600)
+
+
 def executar_backup() -> str:
     destino = settings.BACKUP_DIR
     if not destino:
@@ -27,20 +62,7 @@ def executar_backup() -> str:
     pasta = Path(destino)
     pasta.mkdir(parents=True, exist_ok=True)
     arquivo = pasta / f"renove_{relogio.agora():%Y%m%d_%H%M%S}.dump"
-
-    cfg = connection.settings_dict
-    ambiente = {**os.environ, "PGPASSWORD": cfg.get("PASSWORD") or ""}
-    comando = [
-        "pg_dump",
-        "--format=custom",
-        "--no-owner",
-        f"--host={cfg.get('HOST') or 'localhost'}",
-        f"--port={cfg.get('PORT') or 5432}",
-        f"--username={cfg.get('USER')}",
-        f"--file={arquivo}",
-        cfg["NAME"],
-    ]
-    subprocess.run(comando, check=True, env=ambiente, capture_output=True, timeout=600)
+    gerar_dump(parametros_conexao(), arquivo)
 
     removidos = _aplicar_retencao(pasta)
     return f"backup {arquivo.name} ({arquivo.stat().st_size} bytes); {removidos} antigo(s) removido(s)"
