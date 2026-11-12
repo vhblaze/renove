@@ -1,9 +1,56 @@
 {% extends "painel_base.html" %}
+{% load static %}
 {% block titulo %}Agenda · Renove{% endblock %}
 {% block conteudo %}
-<div class="cartao">
+{# T07 — Agenda do dia e da semana (Frente 4: RF-09, RF-12, US-05). Os dados chegam por GET /api/agenda (Frente 2). #}
+<link rel="stylesheet" href="{% static 'css/painel.css' %}">
+<div class="agenda-topo">
   <h1>Agenda</h1>
-  <p class="suave">Em construção (Frente 4). Por enquanto você já pode ajustar horários, serviços e planos.</p>
-  <a class="botao" href="/painel/configuracao/">Abrir configuração</a>
+  <div class="modo" role="group" aria-label="Ver por">
+    <button type="button" class="secundario" id="modo-dia" aria-pressed="true">Dia</button>
+    <button type="button" class="secundario" id="modo-semana" aria-pressed="false">Semana</button>
+  </div>
 </div>
+
+<nav class="navegar" aria-label="Escolher data">
+  <button type="button" class="secundario" id="anterior" aria-label="Período anterior">‹</button>
+  <button type="button" class="secundario" id="hoje">Hoje</button>
+  <button type="button" class="secundario" id="proximo" aria-label="Próximo período">›</button>
+</nav>
+<h2 id="titulo-periodo" aria-live="polite">Carregando…</h2>
+
+<div class="acoes">
+  <button type="button" id="abrir-bloqueio">+ Bloqueio</button>
+</div>
+
+<form id="form-bloqueio" class="cartao" hidden novalidate>
+  <h2>Bloquear horário</h2>
+  <p class="suave">Nesse período o site não oferece horários. O motivo é só seu: as clientes não veem.</p>
+  <label for="bloqueio-data">Dia</label>
+  <input type="date" id="bloqueio-data" required>
+  <fieldset class="opcoes">
+    <legend>Período</legend>
+    <label class="inline"><input type="radio" name="atalho" value="manha" checked> Manhã (08:00–12:00)</label>
+    <label class="inline"><input type="radio" name="atalho" value="tarde"> Tarde (12:00–20:00)</label>
+    <label class="inline"><input type="radio" name="atalho" value="dia_inteiro"> Dia inteiro</label>
+    <label class="inline"><input type="radio" name="atalho" value="livre"> Outro horário</label>
+  </fieldset>
+  <div id="bloqueio-livre" class="grade-2" hidden>
+    <div><label for="bloqueio-inicio">De</label><input type="time" id="bloqueio-inicio" value="12:00"></div>
+    <div><label for="bloqueio-fim">Até</label><input type="time" id="bloqueio-fim" value="13:00"></div>
+  </div>
+  <label for="bloqueio-motivo">Motivo (opcional)</label>
+  <input type="text" id="bloqueio-motivo" maxlength="120" placeholder="Ex.: consulta, curso, folga">
+  <div id="msg-bloqueio" class="msg" role="alert" aria-live="polite"></div>
+  <div class="acoes">
+    <button type="submit" id="salvar-bloqueio">Bloquear</button>
+    <button type="button" class="secundario" id="fechar-bloqueio">Cancelar</button>
+  </div>
+</form>
+
+<div id="msg-agenda" class="msg" role="alert" aria-live="polite"></div>
+<div id="agenda-lista"></div>
+{% endblock %}
+{% block scripts_painel %}
+<script src="{% static 'js/painel_agenda.js' %}"></script>
 {% endblock %}

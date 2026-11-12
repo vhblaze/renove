@@ -12,6 +12,8 @@ Cada pedido vem com `expira_em_minutos` (pelo relógio do SERVIDOR, RN-27: a tel
 celular) e `whatsapp` (link para conversar com a cliente). Aprovar e recusar devolvem `avisar_cliente`:
 o link `wa.me` com a mensagem pronta da seção 11.5 (RF-19).
 
+    GET  /api/painel/hoje                         {"hoje", "agora", "fuso_offset"} para a Agenda
+
 Todas exigem a Ana autenticada (permissão padrão `EhAna`).
 """
 
@@ -111,3 +113,21 @@ class RecusaView(APIView):
         mensagem = whatsapp.mensagem_recusa(agendamento, request.build_absolute_uri("/"))
         resposta["avisar_cliente"] = whatsapp.link_para_cliente(agendamento, mensagem)
         return Response(resposta)
+
+
+class HojeView(APIView):
+    """GET /api/painel/hoje: a data oficial (RN-27). A Agenda abre no "hoje" do SERVIDOR, nunca do celular.
+
+    `fuso_offset` (ex.: "-03:00") serve para a tela montar o início e o fim de um bloqueio em período livre,
+    já que o motor recusa horário sem fuso.
+    """
+
+    def get(self, request):
+        agora = relogio.agora()
+        return Response(
+            {
+                "hoje": agora.date().isoformat(),
+                "agora": agora.isoformat(),
+                "fuso_offset": agora.isoformat()[-6:],
+            }
+        )
