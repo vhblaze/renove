@@ -1,0 +1,10 @@
+from django.urls import path
+
+from . import views
+
+urlpatterns = [
+    path("solicitacoes", views.SolicitacoesView.as_view()),
+    path("solicitacoes/contador", views.ContadorPendentesView.as_view()),
+    path("solicitacoes/<uuid:pk>/aprovacao", views.AprovacaoView.as_view()),
+    path("solicitacoes/<uuid:pk>/recusa", views.RecusaView.as_view()),
+]
