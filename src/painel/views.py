@@ -12,6 +12,7 @@ Cada pedido vem com `expira_em_minutos` (pelo relógio do SERVIDOR, RN-27: a tel
 celular) e `whatsapp` (link para conversar com a cliente). Aprovar e recusar devolvem `avisar_cliente`:
 o link `wa.me` com a mensagem pronta da seção 11.5 (RF-19).
 
+    POST /api/agendamentos/{id}/cancelamento      {"versao","motivo","debitar_tardio"}  200 · 422 sem motivo
     GET  /api/painel/hoje                         {"hoje", "agora", "fuso_offset"} para a Agenda
 
 Todas exigem a Ana autenticada (permissão padrão `EhAna`).
@@ -28,7 +29,7 @@ from core import relogio
 from core.erros import ErroDominio
 
 from . import whatsapp
-from .serializers import AcaoComVersaoSerializer, RecusaSerializer
+from .serializers import AcaoComVersaoSerializer, CancelamentoSerializer, RecusaSerializer
 
 
 def pedidos_pendentes():
@@ -131,3 +132,25 @@ class HojeView(APIView):
                 "fuso_offset": agora.isoformat()[-6:],
             }
         )
+
+
+class CancelamentoView(APIView):
+    """POST /api/agendamentos/{id}/cancelamento: CONFIRMADO → CANCELADO pela Ana (UC11, RN-13, CT-26).
+
+    Pedido ainda SOLICITADO não se cancela por aqui: a Ana RECUSA (motivo vai para a cliente pelo WhatsApp).
+    O motor responde 409 TRANSICAO_INVALIDA nesse caso. O horário volta para o site.
+    """
+
+    def post(self, request, pk):
+        entrada = CancelamentoSerializer(data=request.data)
+        entrada.is_valid(raise_exception=True)
+        dados = entrada.validated_data
+        agendamento = transicionar(
+            pk,
+            StatusAgendamento.CANCELADO,
+            autor=Autor.ANA,
+            motivo=dados["motivo"],
+            versao=dados["versao"],
+            debitar_tardio=dados["debitar_tardio"],
+        )
+        return Response(agendamento_para_dict(agendamento))

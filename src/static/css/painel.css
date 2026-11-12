@@ -46,3 +46,6 @@ input[type=date] { width: 100%; min-height: var(--toque); padding: .5rem .75rem;
   background: #fff; border: 1px solid #8a948f; border-radius: var(--raio); }
 /* `hidden` tem de vencer classes com display próprio (ex.: .grade-2 { display: grid }). */
 #bloqueio-livre[hidden], .recusa[hidden], #form-bloqueio[hidden] { display: none; }
+.cancelamento { margin-top: .25rem; border-top: 1px solid var(--cor-borda); padding-top: .25rem; }
+.cancelamento input[type=text] { width: 100%; }
+.item-agenda > .acoes { grid-column: 1 / -1; margin-top: 0; }

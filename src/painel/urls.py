@@ -8,4 +8,5 @@ urlpatterns = [
     path("solicitacoes/contador", views.ContadorPendentesView.as_view()),
     path("solicitacoes/<uuid:pk>/aprovacao", views.AprovacaoView.as_view()),
     path("solicitacoes/<uuid:pk>/recusa", views.RecusaView.as_view()),
+    path("agendamentos/<uuid:pk>/cancelamento", views.CancelamentoView.as_view()),
 ]

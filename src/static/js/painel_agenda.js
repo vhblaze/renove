@@ -19,6 +19,9 @@
   const botaoSemana = document.getElementById("modo-semana");
 
   let hoje = null;          // "AAAA-MM-DD" do SERVIDOR (RN-27)
+  let agoraServidorMs = 0;  // "agora" do servidor quando a tela abriu ...
+  let abertoEmMs = 0;       // ... e quanto tempo passou desde então (performance.now, imune ao relógio do celular)
+  const PRAZO_SEM_PREJUIZO_MS = 24 * 60 * 60 * 1000;
   let fusoOffset = "-03:00";
   let data = null;          // dia em foco
   let modo = "dia";
@@ -54,8 +57,73 @@
   }
 
   /* ---------- Desenho ---------- */
+  function agoraEstimado() { return agoraServidorMs + (performance.now() - abertoEmMs); }
+
+  /* Cancelar pelo painel (UC11, RN-13). Só serve para AVISAR a Ana: quem decide se é tardio é o servidor. */
+  function formCancelamento(a, aoTerminar) {
+    const tardio = Date.parse(a.inicio) - agoraEstimado() < PRAZO_SEM_PREJUIZO_MS;
+    const idMotivo = "cancelar-motivo-" + a.id;
+    const motivo = el("input", { type: "text", id: idMotivo, maxlength: "200",
+      placeholder: "Ex.: a cliente pediu pelo WhatsApp" });
+    const debitar = el("input", { type: "checkbox" });
+    debitar.checked = true; // P-07: o padrão é debitar; a Ana pode desmarcar
+    const caixa = el("div", { class: "msg", role: "alert", "aria-live": "polite" });
+    const confirmar = el("button", { type: "submit", class: "pequeno", texto: "Confirmar cancelamento" });
+    const voltar = el("button", { type: "button", class: "secundario pequeno", texto: "Voltar" });
+
+    const form = el("form", { class: "cancelamento", novalidate: "novalidate" }, [
+      el("label", { for: idMotivo, texto: "Motivo do cancelamento (obrigatório)" }), motivo,
+      tardio && a.combo_id ? el("label", { class: "inline" }, [debitar,
+        "Descontar a sessão do combo (faltam menos de 24 h)"]) : null,
+      tardio && !a.combo_id ? el("p", { class: "suave", texto: "Faltam menos de 24 h. Sessão avulsa: nada é cobrado." }) : null,
+      caixa,
+      el("div", { class: "acoes" }, [confirmar, voltar]),
+    ]);
+    voltar.addEventListener("click", function () { aoTerminar(false); });
+    motivo.addEventListener("input", function () { Renove.limpar(caixa); }); // o aviso some ao começar a digitar
+    form.addEventListener("submit", async function (evento) {
+      evento.preventDefault();
+      Renove.limpar(caixa);
+      const texto = motivo.value.trim();
+      if (!texto) { Renove.mostrar(caixa, "erro", "Informe o motivo do cancelamento."); motivo.focus(); return; }
+      confirmar.disabled = voltar.disabled = true;
+      try {
+        await Renove.api("POST", "/api/agendamentos/" + a.id + "/cancelamento",
+          { versao: a.versao, motivo: texto, debitar_tardio: debitar.checked });
+        const numero = a.cliente.celular.replace(/\D/g, "");
+        Renove.mostrar(msgAgenda, "ok", "Cancelado: " + a.cliente.nome + ", " + horaDe(a.inicio) + ". O horário voltou para o site.");
+        msgAgenda.append(el("div", {}, [el("a", { href: "https://wa.me/" + numero, target: "_blank", rel: "noopener",
+          texto: "Conversar com " + a.cliente.nome + " no WhatsApp" })]));
+        aoTerminar(true);
+      } catch (erro) {
+        if (erro.status === 401) { window.location.href = "/entrar/"; return; }
+        Renove.mostrar(caixa, "erro", Renove.linhasDoErro(erro));
+        if (erro.codigo === "VERSAO_DESATUALIZADA" || erro.codigo === "TRANSICAO_INVALIDA") {
+          caixa.append(el("div", { texto: "A agenda foi atualizada." }));
+          setTimeout(carregar, 1500);
+        }
+        confirmar.disabled = voltar.disabled = false;
+      }
+    });
+    setTimeout(function () { motivo.focus(); }, 0);
+    return form;
+  }
+
   function linhaAgendamento(a) {
     const combo = a.combo_id ? " · usa combo" : "";
+    let acoes = null;
+    if (a.status === "CONFIRMADO") {
+      const cancelar = el("button", { type: "button", class: "secundario pequeno", texto: "Cancelar" });
+      acoes = el("div", { class: "acoes" }, [cancelar]);
+      cancelar.addEventListener("click", function () {
+        acoes.textContent = "";
+        acoes.append(formCancelamento(a, function (cancelou) {
+          if (cancelou) { carregar(); return; }
+          acoes.textContent = "";
+          acoes.append(cancelar);
+        }));
+      });
+    }
     const filhos = [
       el("div", { class: "hora", texto: horaDe(a.inicio) + "–" + horaDe(a.fim) }),
       el("div", { class: "corpo" }, [
@@ -63,6 +131,7 @@
         el("div", { class: "situacao situacao-" + a.status.toLowerCase(), texto: SITUACAO[a.status] || a.status }),
         a.status === "SOLICITADO" ? el("a", { href: "/painel/pedidos/", texto: "Decidir em Pedidos" }) : null,
       ]),
+      acoes, // fora da coluna estreita: o formulário de cancelamento usa a largura toda
     ];
     return el("li", { class: "item-agenda" }, filhos);
   }
@@ -226,6 +295,8 @@
     try {
       const r = await Renove.api("GET", "/api/painel/hoje");
       hoje = data = r.hoje;
+      agoraServidorMs = Date.parse(r.agora);
+      abertoEmMs = performance.now();
       fusoOffset = r.fuso_offset;
       carregar();
     } catch (erro) { tratarErro(erro, msgAgenda); }

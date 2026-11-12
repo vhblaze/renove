@@ -16,3 +16,13 @@ class AcaoComVersaoSerializer(serializers.Serializer):
 class RecusaSerializer(AcaoComVersaoSerializer):
     # O motivo é obrigatório (RN-04, CT-15), mas quem exige é `transicionar`: assim a regra fica num só lugar.
     motivo = serializers.CharField(required=False, allow_blank=True, max_length=200, default="")
+
+
+class CancelamentoSerializer(RecusaSerializer):
+    """Cancelamento pela Ana (RN-13): motivo obrigatório (exigido por `transicionar`).
+
+    `debitar_tardio`: se faltam menos de 24 h e o agendamento usa combo, o padrão é debitar a sessão (P-07);
+    a Ana pode desmarcar. Quem decide se é tardio é o servidor; quem debita é a Frente 5, pelo gancho.
+    """
+
+    debitar_tardio = serializers.BooleanField(required=False, default=True)
