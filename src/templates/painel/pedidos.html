@@ -1,0 +1,14 @@
+{% extends "painel_base.html" %}
+{% load static %}
+{% block titulo %}Pedidos · Renove{% endblock %}
+{% block conteudo %}
+<link rel="stylesheet" href="{% static 'css/painel.css' %}">
+<h1>Pedidos pendentes</h1>
+<p id="resumo" class="suave" aria-live="polite">Carregando…</p>
+<div id="msg-geral" class="msg" role="alert" aria-live="polite"></div>
+<div id="lista"></div>
+<button type="button" class="secundario" id="atualizar">Atualizar lista</button>
+{% endblock %}
+{% block scripts_painel %}
+<script src="{% static 'js/painel_pedidos.js' %}"></script>
+{% endblock %}

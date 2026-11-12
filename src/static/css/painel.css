@@ -1,0 +1,17 @@
+/* Painel da Ana (Frente 4). Usa só os tokens de renove.css: trocar a identidade visual lá muda aqui também. */
+
+a.botao.secundario { background: #fff; color: var(--cor-primaria); }
+a.botao.secundario:hover { background: #eef5f2; }
+
+/* T08 — Pedidos pendentes: um cartão por pedido (no celular, tabela não cabe em 360 px). */
+.pedido { padding: 12px 16px; }
+.pedido .quando { font-size: 1.1rem; font-weight: 700; }
+.pedido .linha { margin: .15rem 0; overflow-wrap: anywhere; }
+.pedido .acoes { margin-top: .5rem; }
+.pedido .acoes > * { flex: 1 1 auto; }
+.prazo { display: inline-block; margin: .25rem 0; font-size: .95rem; }
+/* Prazo curto: destaque com ícone E texto, nunca só cor (seção 11.3). */
+.prazo.urgente { font-weight: 700; color: var(--cor-erro); }
+.recusa { margin-top: .75rem; border-top: 1px solid var(--cor-borda); padding-top: .5rem; }
+.recusa input { width: 100%; }
+.vazio { text-align: center; padding: 24px 16px; }

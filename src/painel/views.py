@@ -8,6 +8,10 @@ Camada fina sobre o motor da agenda (Frente 2, `docs/agenda_contrato.md`): valid
     POST /api/solicitacoes/{id}/aprovacao         {"versao"}            200 · 409 EXPIRADO ...
     POST /api/solicitacoes/{id}/recusa            {"versao","motivo"}   200 · 422 sem motivo
 
+Cada pedido vem com `expira_em_minutos` (pelo relógio do SERVIDOR, RN-27: a tela não usa o relógio do
+celular) e `whatsapp` (link para conversar com a cliente). Aprovar e recusar devolvem `avisar_cliente`:
+o link `wa.me` com a mensagem pronta da seção 11.5 (RF-19).
+
 Todas exigem a Ana autenticada (permissão padrão `EhAna`).
 """
 
@@ -21,6 +25,7 @@ from agenda.transicoes import transicionar
 from core import relogio
 from core.erros import ErroDominio
 
+from . import whatsapp
 from .serializers import AcaoComVersaoSerializer, RecusaSerializer
 
 
@@ -35,6 +40,13 @@ def pedidos_pendentes():
     )
 
 
+def pedido_para_dict(pedido, agora) -> dict:
+    dados = agendamento_para_dict(pedido)
+    dados["expira_em_minutos"] = max(0, int((pedido.expira_em - agora).total_seconds() // 60))
+    dados["whatsapp"] = whatsapp.link_para_cliente(pedido)
+    return dados
+
+
 class SolicitacoesView(APIView):
     """GET /api/solicitacoes?status=SOLICITADO: o que vence primeiro aparece primeiro (RF-10)."""
 
@@ -42,8 +54,9 @@ class SolicitacoesView(APIView):
         status = request.query_params.get("status", StatusAgendamento.SOLICITADO)
         if status != StatusAgendamento.SOLICITADO:
             raise erro_validacao("status", "Só a lista de pedidos pendentes (SOLICITADO) está disponível.")
+        agora = relogio.agora()
         pedidos = pedidos_pendentes().select_related("cliente").order_by("expira_em", "inicio")
-        return Response([agendamento_para_dict(p) for p in pedidos])
+        return Response([pedido_para_dict(p, agora) for p in pedidos])
 
 
 class ContadorPendentesView(APIView):
@@ -73,7 +86,11 @@ class AprovacaoView(APIView):
         agendamento = transicionar(
             pk, StatusAgendamento.CONFIRMADO, autor=Autor.ANA, versao=entrada.validated_data["versao"]
         )
-        return Response(agendamento_para_dict(agendamento))
+        dados = agendamento_para_dict(agendamento)
+        dados["avisar_cliente"] = whatsapp.link_para_cliente(
+            agendamento, whatsapp.mensagem_aprovacao(agendamento)
+        )
+        return Response(dados)
 
 
 class RecusaView(APIView):
@@ -90,4 +107,7 @@ class RecusaView(APIView):
             motivo=dados["motivo"],
             versao=dados["versao"],
         )
-        return Response(agendamento_para_dict(agendamento))
+        resposta = agendamento_para_dict(agendamento)
+        mensagem = whatsapp.mensagem_recusa(agendamento, request.build_absolute_uri("/"))
+        resposta["avisar_cliente"] = whatsapp.link_para_cliente(agendamento, mensagem)
+        return Response(resposta)
