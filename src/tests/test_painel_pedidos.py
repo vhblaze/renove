@@ -38,7 +38,7 @@ def recusar(api, ag, **corpo):
     return api.post(f"/api/solicitacoes/{ag.pk}/recusa", corpo, format="json")
 
 
-# ---- Lista e contador (RF-10) ---------------------------------------------------------------------------------
+# ---- Lista e contador (RF-10)
 
 
 def test_lista_so_pedidos_pendentes_ordenados_pelo_prazo_de_expiracao(api_ana, novo_cliente, servicos):
@@ -86,7 +86,7 @@ def test_lista_recusa_outro_status(api_ana):
     assert "status" in resposta.json()["detalhes"]["campos"]
 
 
-# ---- Aprovar (UC07) -------------------------------------------------------------------------------------------
+# ---- Aprovar (UC07)
 
 
 def test_aprovar_confirma_e_registra_evento_da_ana(api_ana, cliente, servicos):
@@ -164,7 +164,7 @@ def test_aprovar_agendamento_inexistente_responde_404(api_ana):
     assert resposta.json()["codigo"] == "NAO_ENCONTRADO"
 
 
-# ---- Recusar (UC07 A1) ----------------------------------------------------------------------------------------
+# ---- Recusar (UC07 A1)
 
 
 def test_ct15_recusar_sem_motivo_responde_422(api_ana, cliente, servicos):
@@ -211,7 +211,7 @@ def test_recusar_pedido_expirado_responde_409(api_ana, cliente, servicos):
     assert resposta.json()["codigo"] == "EXPIRADO"
 
 
-# ---- Permissões (regra de ouro: sempre no servidor) -----------------------------------------------------------
+# ---- Permissões (regra de ouro: sempre no servidor)
 
 
 @pytest.mark.parametrize(
