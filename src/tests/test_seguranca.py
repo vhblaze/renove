@@ -229,6 +229,11 @@ ABERTAS = {
     "/api/interno/rotinas",
     "/api/interno/ip",
     "/api/publico/disponibilidade",  # Frente 2: só janelas livres, sem dados de clientes (RN-25, CT-33)
+    "/api/publico/catalogo",  # Frente 3: só serviços e planos ativos (RF-01)
+    "/api/publico/solicitacoes",  # Frente 3: pedido do site (RF-03), com CSRF, idempotência e limite por IP
+    # Frente 3: Minha área. Sem token válido ⇒ 404 genérico (CT-18); com token, só os dados daquela cliente.
+    "/api/publico/area/<str:token>",
+    "/api/publico/area/<str:token>/agendamentos/<str:codigo>/cancelamento",
 }
 
 
