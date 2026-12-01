@@ -1,8 +1,8 @@
+from django.conf import settings
 from django.contrib import admin
 from django.urls import include, path
 
 urlpatterns = [
-    path("admin/", admin.site.urls),
     # --- API --- (cada frente adiciona o seu include aqui)
     path("api/", include("core.urls")),
     path("api/auth/", include("contas.urls")),
@@ -13,3 +13,7 @@ urlpatterns = [
     path("", include("contas.urls_paginas")),
     path("", include("configuracao.urls_paginas")),
 ]
+
+# Login próprio do admin burla o bloqueio por tentativas: só em dev (veja settings.ADMIN_HABILITADO).
+if settings.ADMIN_HABILITADO:
+    urlpatterns.insert(0, path("admin/", admin.site.urls))
