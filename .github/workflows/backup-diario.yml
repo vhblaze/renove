@@ -1,0 +1,64 @@
+name: Backup diário (externo)
+
+# Backup do banco de PRODUÇÃO feito de fora da hospedagem. Existe porque, nos planos gratuitos
+# estudados, o disco do servidor é efêmero e o histórico do banco é curto (veja
+# docs/guia_backup_restauracao.md). O dump é CRIPTOGRAFADO antes de virar artefato e expira em 7 dias.
+#
+# Fica DESLIGADO até que os segredos existam (Settings > Secrets and variables > Actions):
+#   DATABASE_URL_PRODUCAO  - URL do banco de produção (somente leitura, se o provedor permitir)
+#   BACKUP_PASSPHRASE      - senha longa e aleatória; GUARDE uma cópia fora do GitHub, senão o backup é inútil
+# Variável opcional PG_MAJOR (padrão 16): versão major do servidor de produção.
+on:
+  schedule:
+    - cron: "30 6 * * *" # 03:30 em Brasília
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      PG_MAJOR: ${{ vars.PG_MAJOR || '16' }}
+      DATABASE_URL_PRODUCAO: ${{ secrets.DATABASE_URL_PRODUCAO }}
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+    steps:
+      - name: Conferir configuração
+        id: cfg
+        run: |
+          if [ -z "$DATABASE_URL_PRODUCAO" ] || [ -z "$BACKUP_PASSPHRASE" ]; then
+            echo "pular=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::Segredos DATABASE_URL_PRODUCAO/BACKUP_PASSPHRASE não configurados: backup externo desligado."
+          else
+            echo "pular=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Versão do cliente = versão do servidor (veja o teste de restauração).
+      - name: Instalar o cliente PostgreSQL ${{ env.PG_MAJOR }}
+        if: steps.cfg.outputs.pular == 'false'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y -qq "postgresql-client-${PG_MAJOR}"
+
+      - name: Gerar o dump
+        if: steps.cfg.outputs.pular == 'false'
+        run: pg_dump "$DATABASE_URL_PRODUCAO" --format=custom --no-owner --file=renove.dump
+
+      - name: Criptografar (AES-256)
+        if: steps.cfg.outputs.pular == 'false'
+        run: |
+          openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:BACKUP_PASSPHRASE -in renove.dump -out renove.dump.enc
+          rm renove.dump
+          ls -l renove.dump.enc
+
+      - uses: actions/upload-artifact@v7
+        if: steps.cfg.outputs.pular == 'false'
+        with:
+          name: renove-backup-${{ github.run_id }}
+          path: renove.dump.enc
+          retention-days: 7
+          if-no-files-found: error
