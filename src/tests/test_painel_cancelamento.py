@@ -6,8 +6,6 @@ Aqui registramos um gancho de teste que só ANOTA o que receberia: assim provamo
 "Agora" fixo: segunda-feira, 02/11/2026, 10:00 (tests/utilagenda.py).
 """
 
-import uuid
-
 import pytest
 
 from agenda.models import Origem, StatusAgendamento
@@ -32,13 +30,21 @@ def recebido_pela_frente5():
     return anotado  # o conftest desfaz o registro ao fim de cada teste
 
 
+def _combo_de(cliente):
+    from catalogo.models import PlanoCombo
+    from combos.servicos import registrar_venda
+
+    plano = PlanoCombo.objects.get(nome="Combo Mensal")
+    return registrar_venda(cliente=cliente, tipo="COMBO", forma_pagamento="PIX", plano=plano).combo
+
+
 def direto(cliente, servicos, dias, hhmm, combo=False):
     return reservar(
         cliente=cliente,
         servico=servicos["drenagem"],
         inicio=quando(dias, hhmm),
         origem=Origem.PAINEL,
-        combo_id=uuid.uuid4() if combo else None,  # um combo "de mentira": a tabela de combos é da Frente 5
+        combo_id=_combo_de(cliente).id if combo else None,  # combo real (Frente 5)
     )
 
 

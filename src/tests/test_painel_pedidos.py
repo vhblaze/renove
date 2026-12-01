@@ -145,12 +145,12 @@ def test_aprovar_duas_vezes_a_segunda_e_recusada(api_ana, cliente, servicos):
     assert resposta.json()["codigo"] == "TRANSICAO_INVALIDA"
 
 
-def test_aprovar_com_combo_e_recusado_ate_a_frente_5_existir(api_ana, cliente, servicos):
+def test_aprovar_com_combo_inexistente_e_recusado_sem_vincular(api_ana, cliente, servicos):
     ag = pedido(cliente, servicos, 3, "14:00")
 
     resposta = aprovar(api_ana, ag, combo_id="11111111-1111-1111-1111-111111111111")
 
-    assert resposta.status_code == 409
+    assert resposta.status_code == 404
     assert resposta.json()["codigo"] == "COMBO_INDISPONIVEL"
     ag.refresh_from_db()
     assert ag.status == S.SOLICITADO and ag.combo_id is None
