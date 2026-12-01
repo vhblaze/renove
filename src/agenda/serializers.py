@@ -15,6 +15,7 @@ def agendamento_para_dict(ag: Agendamento) -> dict:
         "id": str(ag.id),
         "codigo": ag.codigo,
         "cliente": {"id": str(ag.cliente_id), "nome": ag.cliente.nome, "celular": ag.cliente.celular},
+        "servico_id": str(ag.servico_id),
         "servico_nome": ag.servico_nome,
         "duracao_min": ag.duracao_min,
         "preco_centavos": ag.preco_centavos,

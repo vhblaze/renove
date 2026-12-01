@@ -99,6 +99,19 @@
       el("div", { class: "acoes" }, [confirmar, voltar]),
     ]);
 
+    // Combo (D-06, RN-16): se a cliente tem combo que cobre este atendimento, já vem escolhido o que vence primeiro.
+    const idCombo = "combo-" + p.id;
+    const combo = el("select", { id: idCombo });
+    const blocoCombo = el("div", { class: "campo", hidden: "hidden" }, [el("label", { for: idCombo, texto: "Usar combo" }), combo]);
+    Renove.api("GET", "/api/clientes/" + p.cliente.id + "/combos?servico=" + p.servico_id + "&data=" + p.inicio.slice(0, 10))
+      .then(function (lista) {
+        if (!lista.length) return;
+        lista.forEach(function (c) { combo.append(el("option", { value: c.id, texto: c.nome + " — " + PainelUtil.saldoTexto(c) })); });
+        combo.append(el("option", { value: "", texto: "Não usar combo (sessão avulsa)" }));
+        blocoCombo.hidden = false;
+      })
+      .catch(function () { /* sem combos: aprova como avulsa */ });
+
     // Linhas opcionais (preferência, observação) chegam como null: append(null) escreveria "null" na tela.
     const linhas = [
       el("div", { class: "quando", texto: quando(p) }),
@@ -109,6 +122,7 @@
       p.observacao ? el("div", { class: "linha suave", texto: "Obs.: " + p.observacao }) : null,
       el("div", { class: "linha suave", texto: celular(p.cliente.celular) + " · pedido " + p.codigo }),
       caixa,
+      blocoCombo,
       el("div", { class: "acoes" }, [aprovar, recusar, linkWhatsApp(p.whatsapp, "WhatsApp")]),
       formRecusa,
     ];
@@ -118,8 +132,10 @@
       Renove.limpar(caixa);
       aprovar.disabled = recusar.disabled = true;
       try {
-        const r = await Renove.api("POST", "/api/solicitacoes/" + p.id + "/aprovacao", { versao: p.versao });
-        concluir(cartao, "Aprovado: " + p.cliente.nome + ", " + p.servico_nome + ", " + quando(r) + ".",
+        const corpo = { versao: p.versao };
+        if (!blocoCombo.hidden && combo.value) corpo.combo_id = combo.value;
+        const r = await Renove.api("POST", "/api/solicitacoes/" + p.id + "/aprovacao", corpo);
+        concluir(cartao, "Aprovado: " + p.cliente.nome + ", " + p.servico_nome + ", " + quando(r) + (r.combo_id ? " (combo)." : "."),
           r.avisar_cliente);
       } catch (erro) {
         tratarErro(erro, caixa);
