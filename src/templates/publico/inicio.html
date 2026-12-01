@@ -1,0 +1,56 @@
+{% extends "publico/base_publico.html" %}
+{% block titulo %}Renove · Massoterapia{% endblock %}
+{% block conteudo %}
+<section class="capa">
+  <h1>Renove · Massoterapia</h1>
+  <p>Atendimento com a Ana Victoria. Escolha o serviço, veja os horários livres e peça o seu em poucos toques.</p>
+  <a class="botao grande" href="/agendar/">Ver horários livres</a>
+</section>
+
+<section aria-labelledby="titulo-servicos">
+  <h2 id="titulo-servicos">Serviços</h2>
+  {% for s in servicos %}
+  <article class="cartao servico">
+    <div>
+      <h3>{{ s.nome }}</h3>
+      <p class="suave">{{ s.duracao }}{% if not s.aceita_combo %} · não entra nos combos{% endif %}</p>
+    </div>
+    <div class="servico-lado">
+      <strong class="preco">{{ s.preco }}</strong>
+      <a class="botao" href="/agendar/?servico={{ s.id }}" aria-label="Agendar {{ s.nome }}">Agendar</a>
+    </div>
+  </article>
+  {% empty %}
+  <p class="cartao suave">Nenhum serviço disponível no momento. Fale com a Ana pelo WhatsApp.</p>
+  {% endfor %}
+</section>
+
+{% if planos %}
+<section aria-labelledby="titulo-combos">
+  <h2 id="titulo-combos">Combos de sessões</h2>
+  <p class="suave">Pacotes para Massagem Relaxante e Drenagem Linfática (pode misturar). Compre direto com a Ana.</p>
+  <div class="grade-planos">
+    {% for p in planos %}
+    <article class="cartao plano">
+      <h3>{{ p.nome }}</h3>
+      <p class="preco">{{ p.preco }}</p>
+      <p>{{ p.sessoes }} sessões · válido por {{ p.validade_dias }} dias</p>
+      <p class="suave">Sai a {{ p.por_sessao }} por sessão</p>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="cartao" aria-labelledby="titulo-como">
+  <h2 id="titulo-como">Como funciona</h2>
+  <ol class="passos-lista">
+    <li><strong>Escolha</strong> o serviço, o dia e um horário livre.</li>
+    <li><strong>Informe</strong> seu nome e celular (WhatsApp). Não precisa de senha.</li>
+    <li><strong>Aguarde</strong> a confirmação da Ana. Você acompanha tudo pelo link da sua área.</li>
+  </ol>
+  {% if whatsapp_ana %}<a class="botao secundario" href="{{ whatsapp_ana }}" target="_blank" rel="noopener">Falar com a Ana no WhatsApp</a>{% endif %}
+</section>
+
+<footer class="rodape"><a href="/entrar/">Área da Ana</a></footer>
+{% endblock %}

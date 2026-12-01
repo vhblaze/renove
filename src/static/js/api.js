@@ -5,11 +5,12 @@ window.Renove = (function () {
     return meta ? meta.content : "";
   }
 
-  async function api(metodo, url, corpo) {
+  /* `cabecalhos` (opcional) acrescenta cabeçalhos, ex.: { "Idempotency-Key": "..." } no pedido do site. */
+  async function api(metodo, url, corpo, cabecalhos) {
     const opcoes = {
       method: metodo,
       credentials: "same-origin",
-      headers: { "Content-Type": "application/json", "X-CSRFToken": csrf() },
+      headers: Object.assign({ "Content-Type": "application/json", "X-CSRFToken": csrf() }, cabecalhos || {}),
     };
     if (corpo !== undefined) opcoes.body = JSON.stringify(corpo);
     let resposta;

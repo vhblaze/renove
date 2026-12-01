@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load static %}
+{% block topo %}
+<header class="topo">
+  <a class="marca" href="/">Renove</a>
+  <nav aria-label="Menu">
+    <a href="/agendar/">Agendar horário</a>
+  </nav>
+</header>
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'js/publico.js' %}"></script>
+{% block scripts_publico %}{% endblock %}
+{% endblock %}
