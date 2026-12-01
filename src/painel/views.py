@@ -18,6 +18,7 @@ o link `wa.me` com a mensagem pronta da seção 11.5 (RF-19).
 Todas exigem a Ana autenticada (permissão padrão `EhAna`).
 """
 
+from django.db import transaction
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -26,10 +27,9 @@ from agenda.serializers import agendamento_para_dict
 from agenda.servicos import erro_validacao
 from agenda.transicoes import transicionar
 from core import relogio
-from core.erros import ErroDominio
 
 from . import whatsapp
-from .serializers import AcaoComVersaoSerializer, CancelamentoSerializer, RecusaSerializer
+from .serializers import AprovacaoSerializer, CancelamentoSerializer, RecusaSerializer
 
 
 def pedidos_pendentes():
@@ -74,26 +74,26 @@ class AprovacaoView(APIView):
 
     O motor revalida, sob trava, que o pedido segue SOLICITADO e não expirou (409 EXPIRADO, CT-14).
 
-    Vínculo com combo (D-06, RN-16): depende da Frente 5, que ainda não existe. Até lá, um `combo_id`
-    enviado é RECUSADO com 409 COMBO_INDISPONIVEL, em vez de ignorado: a Ana nunca pode achar que
-    vinculou um combo que não foi vinculado.
+    Vínculo com combo (D-06, RN-16): `combo_id` opcional; a Frente 5 valida saldo, validade e serviço.
     """
 
+    @transaction.atomic
     def post(self, request, pk):
-        if request.data.get("combo_id"):
-            raise ErroDominio(
-                "COMBO_INDISPONIVEL", "O vínculo com combo ainda não está disponível. Aprove sem combo."
-            )
-        entrada = AcaoComVersaoSerializer(data=request.data)
+        entrada = AprovacaoSerializer(data=request.data)
         entrada.is_valid(raise_exception=True)
-        agendamento = transicionar(
-            pk, StatusAgendamento.CONFIRMADO, autor=Autor.ANA, versao=entrada.validated_data["versao"]
-        )
-        dados = agendamento_para_dict(agendamento)
-        dados["avisar_cliente"] = whatsapp.link_para_cliente(
+        dados = entrada.validated_data
+        if dados.get("combo_id"):
+            # Grava o vínculo na MESMA transação da aprovação; a Frente 5 (gancho APROVADO) trava o combo e
+            # confere RN-16. Se algo falhar, nem o vínculo nem a aprovação ficam (CT-23 a CT-25).
+            Agendamento.objects.filter(pk=pk, status=StatusAgendamento.SOLICITADO, versao=dados["versao"]).update(
+                combo_id=dados["combo_id"]
+            )
+        agendamento = transicionar(pk, StatusAgendamento.CONFIRMADO, autor=Autor.ANA, versao=dados["versao"])
+        resposta = agendamento_para_dict(agendamento)
+        resposta["avisar_cliente"] = whatsapp.link_para_cliente(
             agendamento, whatsapp.mensagem_aprovacao(agendamento)
         )
-        return Response(dados)
+        return Response(resposta)
 
 
 class RecusaView(APIView):
