@@ -1,0 +1,33 @@
+# Blueprint do Render para a HOMOLOGAÇÃO gratuita (veja docs/guia_deploy_homologacao.md).
+# Cria só o serviço web; o banco fica fora (Neon), porque o Postgres gratuito do Render expira em 30 dias.
+# Não foi validado pelo Render: confira o resultado na primeira criação do Blueprint.
+services:
+  - type: web
+    name: renove
+    runtime: python
+    plan: free
+    # O plano gratuito não tem "pre-deploy command" (só planos pagos) e não tem shell:
+    # collectstatic e migrate rodam no build, uma vez por deploy.
+    buildCommand: cd src && pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate --noinput
+    # 512 MB de RAM e o Argon2 do Django usa ~100 MiB por hash de senha: poucas threads.
+    # NÃO ative o log de acesso do gunicorn: a URL da Minha área contém o token da cliente.
+    startCommand: cd src && gunicorn renove.wsgi --workers 1 --threads 2 --timeout 60
+    healthCheckPath: /api/saude
+    autoDeployTrigger: checksPass # só publica depois que o CI do GitHub passar
+    envVars:
+      - key: DEBUG
+        value: "0"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: CRON_TOKEN
+        generateValue: true # copie do painel do Render para o cron externo
+      - key: DATABASE_URL
+        sync: false # cole a URL do Neon (com ?sslmode=require) quando o Render pedir
+      - key: CONFIAR_PROXY_HTTPS
+        value: "1" # CONFIRMAR com /api/interno/ip (requisicao_segura deve ser true)
+      - key: CONFIAR_X_FORWARDED_FOR
+        value: "1"
+      - key: PROXIES_CONFIAVEIS
+        value: "1" # AJUSTAR com /api/interno/ip antes de abrir o site ao público
+      - key: HSTS_SEGUNDOS
+        value: "3600" # suba para 31536000 depois de validar o HTTPS

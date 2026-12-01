@@ -12,11 +12,14 @@ from .models import LimiteRequisicao
 
 
 def ip_do_cliente(request) -> str:
+    """IP usado nos limites. Atrás de proxies confiáveis, é a N-ésima entrada de X-Forwarded-For
+    contada do FIM da lista (N = settings.PROXIES_CONFIAVEIS): cada proxy confiável anexa o IP de
+    quem falou com ele, então o IP do cliente real fica na posição -N. Entradas à esquerda podem
+    ser forjadas pelo cliente e nunca são usadas. Use GET /api/interno/ip para descobrir o N."""
     if settings.CONFIAR_X_FORWARDED_FOR:
-        encaminhado = request.META.get("HTTP_X_FORWARDED_FOR", "")
-        if encaminhado:
-            # O proxy confiável ANEXA o IP real ao final da lista.
-            return encaminhado.split(",")[-1].strip()
+        itens = [i.strip() for i in request.META.get("HTTP_X_FORWARDED_FOR", "").split(",") if i.strip()]
+        if len(itens) >= settings.PROXIES_CONFIAVEIS:
+            return itens[-settings.PROXIES_CONFIAVEIS]
     return request.META.get("REMOTE_ADDR", "")
 
 
