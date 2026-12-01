@@ -1,5 +1,7 @@
 # Banco local para desenvolvimento e testes de concorrência (PostgreSQL real, não SQLite).
-#   docker compose up -d db
+#   docker compose up -d --wait db
+# A porta do seu computador vem de PORTA_BANCO no .env (padrão 5432). Se você já tem um PostgreSQL
+# instalado, a 5432 está ocupada: use outra (ex.: 5433).
 services:
   db:
     image: postgres:16
@@ -8,7 +10,7 @@ services:
       POSTGRES_PASSWORD: renove
       POSTGRES_DB: renove
     ports:
-      - "5432:5432"
+      - "${PORTA_BANCO:-5432}:5432"
     volumes:
       - renove_pg:/var/lib/postgresql/data
     healthcheck:
