@@ -1,0 +1,103 @@
+{% extends "publico/base_publico.html" %}
+{% load static %}
+{% block titulo %}Agendar horário · Renove{% endblock %}
+{% block conteudo %}
+<ol class="trilha" aria-label="Etapas do pedido">
+  <li data-etapa="1" aria-current="step">1. Serviço e dia</li>
+  <li data-etapa="2">2. Horário</li>
+  <li data-etapa="3">3. Seus dados</li>
+</ol>
+
+<div id="msg-geral" class="msg" role="alert"></div>
+
+<!-- Passos 1 e 2: serviço, dia e horário (T02) -->
+<section id="passo-horario" class="cartao" aria-labelledby="titulo-horario">
+  <h1 id="titulo-horario">Escolha o horário</h1>
+  <p class="msg aviso">Seu pedido será confirmado pela Ana.</p>
+
+  <fieldset class="servicos-opcoes">
+    <legend>Serviço</legend>
+    <div id="lista-servicos"><p class="suave">Carregando…</p></div>
+  </fieldset>
+
+  <div class="seletor-dia" role="group" aria-label="Dia">
+    <button type="button" class="secundario seta" id="dia-anterior" aria-label="Dia anterior">◀</button>
+    <div class="dia-atual">
+      <strong id="dia-texto">—</strong>
+      <input type="date" id="dia-input" aria-label="Escolher outra data">
+    </div>
+    <button type="button" class="secundario seta" id="dia-seguinte" aria-label="Próximo dia">▶</button>
+  </div>
+
+  <div id="horarios" aria-live="polite"></div>
+</section>
+
+<!-- Passo 3: seus dados (T03) -->
+<section id="passo-dados" class="cartao" hidden aria-labelledby="titulo-dados">
+  <h1 id="titulo-dados">Seus dados</h1>
+  <div class="resumo" id="resumo"></div>
+  <button type="button" class="link-botao" id="trocar-horario">Trocar horário</button>
+
+  <form id="form-pedido" novalidate>
+    <label for="nome">Nome</label>
+    <input type="text" id="nome" name="nome" autocomplete="name" required minlength="2" maxlength="100">
+    <p class="erro-campo" id="erro-nome"></p>
+
+    <label for="celular">Celular (WhatsApp)</label>
+    <input type="tel" id="celular" name="celular" autocomplete="tel" inputmode="tel" placeholder="(34) 99999-0000" required>
+    <p class="erro-campo" id="erro-celular"></p>
+
+    <label for="email">E-mail <span class="suave">(opcional)</span></label>
+    <input type="email" id="email" name="email" autocomplete="email" maxlength="120">
+    <p class="erro-campo" id="erro-email"></p>
+
+    <div id="bloco-preferencia" hidden>
+      <label for="preferencia">Preferência</label>
+      <select id="preferencia" name="preferencia">
+        <option value="">Sem preferência</option>
+        <option value="Pedras quentes">Pedras quentes</option>
+        <option value="Ventosa">Ventosa</option>
+      </select>
+    </div>
+
+    <label for="observacao">Observação <span class="suave">(opcional)</span></label>
+    <input type="text" id="observacao" name="observacao" maxlength="150">
+    <p class="erro-campo" id="erro-observacao"></p>
+
+    <p class="aviso-privacidade">Usamos seu nome, celular e e-mail (se informado) só para agendar e acompanhar seus atendimentos na Renove. Seus dados não aparecem para outras pessoas.</p>
+    <label class="inline"><input type="checkbox" id="aceite" name="aceite_privacidade" required> Li o aviso de privacidade</label>
+    <p class="erro-campo" id="erro-aceite_privacidade"></p>
+
+    <div id="msg-envio" class="msg" role="alert"></div>
+    <button type="submit" class="largo">Enviar pedido</button>
+  </form>
+</section>
+
+<!-- Pedido enviado (T04) -->
+<section id="passo-enviado" class="cartao" hidden aria-labelledby="titulo-enviado">
+  <h1 id="titulo-enviado" tabindex="-1">Pedido enviado!</h1>
+  <p class="msg ok">A Ana vai confirmar seu horário em breve. <strong>Ainda não é uma confirmação.</strong></p>
+  <div class="resumo" id="resumo-enviado"></div>
+  <p>Código do pedido</p>
+  <p class="codigo" id="codigo-pedido"></p>
+
+  <div id="bloco-link" hidden>
+    <h2>Sua área</h2>
+    <p>Guarde este link: por ele você acompanha a confirmação e pode cancelar. Ele não tem senha, então <strong>não compartilhe</strong>.</p>
+    <p class="link-area" id="link-area"></p>
+    <div class="acoes">
+      <button type="button" id="copiar-link">Copiar link</button>
+      <a class="botao secundario" id="enviar-whatsapp" target="_blank" rel="noopener">Enviar para o meu WhatsApp</a>
+    </div>
+    <p id="copiado" class="suave" aria-live="polite"></p>
+  </div>
+  <div id="bloco-sem-link" hidden>
+    <p class="msg aviso">Este celular já tem cadastro. Acompanhe o pedido pelo link da sua área que você recebeu antes. Não encontra? Peça um novo à Ana.</p>
+  </div>
+  <div class="acoes">
+    <a class="botao secundario" id="whatsapp-ana-fim" target="_blank" rel="noopener" hidden>Falar com a Ana no WhatsApp</a>
+    <a class="botao secundario" href="/">Voltar ao início</a>
+  </div>
+</section>
+{% endblock %}
+{% block scripts_publico %}<script src="{% static 'js/agendar.js' %}"></script>{% endblock %}

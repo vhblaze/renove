@@ -33,6 +33,8 @@ Projeto da disciplina — UNITRI (N385 Ciência da Computação / N392 ADS), 202
 - [ ] Frentes distribuídas (enquete)
 - [ ] Stack confirmada pelo grupo — **adotada provisoriamente: Django + PostgreSQL** ([ADR 0001](docs/adr/0001-stack.md))
 - [x] Base do projeto (Frente 1): esqueleto Django, CI, login da Ana, configuração, serviços/planos, carga inicial, rotinas agendadas
+- [x] Motor da agenda (Frente 2) e painel de pedidos/agenda da Ana (Frente 4, parcial)
+- [x] Área pública (Frente 3): início, pedido em 3 passos e Minha área com cancelamento ([status](docs/divisao/03_area_publica.md))
 - [ ] Modelo de dados e contrato de API acordados entre as frentes
 - [ ] Deploy de "olá mundo" em homologação (contas da Ana — P-12)
 

@@ -33,14 +33,15 @@ class LimiteRequisicoesMiddleware:
 
 
 class SemCacheMiddleware:
-    """`Cache-Control: no-store` na API e nas páginas da Ana.
+    """`Cache-Control: no-store` na API, nas páginas da Ana e na Minha área.
 
     A recuperação de senha devolve um código secreto, e o botão "voltar" depois do logout não pode
     reexibir telas do painel. Uma view que já define o próprio Cache-Control (ex.: catálogo público
     da Frente 3) não é sobrescrita.
     """
 
-    PREFIXOS = ("/api/", "/painel", "/entrar", "/trocar-senha", "/recuperar", "/admin")
+    # "/area/": a Minha área da cliente (dados pessoais, link secreto) também não pode ficar em cache.
+    PREFIXOS = ("/api/", "/painel", "/entrar", "/trocar-senha", "/recuperar", "/admin", "/area/")
 
     def __init__(self, get_response):
         self.get_response = get_response

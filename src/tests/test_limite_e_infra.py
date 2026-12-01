@@ -9,7 +9,7 @@ from core.models import LimiteRequisicao
 
 pytestmark = pytest.mark.django_db
 
-PEDIDOS = "/api/publico/solicitacoes"  # a rota real nasce na Frente 3; o limite vale pelo prefixo
+PEDIDOS = "/api/publico/solicitacoes"  # rota da Frente 3: corpo vazio ⇒ 422, ou seja, passou pelo limite
 
 
 @pytest.fixture
@@ -21,7 +21,7 @@ def limite_3(settings):
 
 def test_limite_por_ip_bloqueia_a_requisicao_seguinte(api, limite_3):
     for _ in range(3):
-        assert api.post(PEDIDOS, {}, format="json").status_code == 404  # passou pelo limite
+        assert api.post(PEDIDOS, {}, format="json").status_code == 422  # passou pelo limite
     bloqueada = api.post(PEDIDOS, {}, format="json")
     assert bloqueada.status_code == 429
     assert bloqueada.json()["codigo"] == "LIMITE_REQUISICOES"
@@ -32,12 +32,12 @@ def test_limite_e_por_ip(api, limite_3):
     for _ in range(4):
         api.post(PEDIDOS, {}, format="json", REMOTE_ADDR="10.0.0.1")
     assert api.post(PEDIDOS, {}, format="json", REMOTE_ADDR="10.0.0.1").status_code == 429
-    assert api.post(PEDIDOS, {}, format="json", REMOTE_ADDR="10.0.0.2").status_code == 404
+    assert api.post(PEDIDOS, {}, format="json", REMOTE_ADDR="10.0.0.2").status_code == 422
 
 
 def test_limite_so_vale_para_o_metodo_e_prefixo_da_regra(api, limite_3):
     for _ in range(10):
-        assert api.get(PEDIDOS).status_code == 404
+        assert api.get(PEDIDOS).status_code == 405
         assert api.get("/api/saude").status_code == 200
 
 
@@ -46,7 +46,7 @@ def test_limite_reinicia_na_proxima_janela(api, limite_3):
         api.post(PEDIDOS, {}, format="json")
     assert api.post(PEDIDOS, {}, format="json").status_code == 429
     with relogio.congelado(relogio.agora() + timedelta(hours=1, seconds=5)):
-        assert api.post(PEDIDOS, {}, format="json").status_code == 404
+        assert api.post(PEDIDOS, {}, format="json").status_code == 422
 
 
 def test_cabecalho_x_forwarded_for_e_ignorado_por_padrao(api, limite_3):
@@ -60,7 +60,7 @@ def test_atras_de_proxy_confiavel_usa_o_ultimo_ip(api, limite_3, settings):
     for _ in range(4):  # o cliente forja o 1º IP; o proxy anexa o real (203.0.113.7) no fim
         api.post(PEDIDOS, {}, format="json", HTTP_X_FORWARDED_FOR="1.1.1.1, 203.0.113.7")
     assert api.post(PEDIDOS, {}, format="json", HTTP_X_FORWARDED_FOR="2.2.2.2, 203.0.113.7").status_code == 429
-    assert api.post(PEDIDOS, {}, format="json", HTTP_X_FORWARDED_FOR="2.2.2.2, 203.0.113.8").status_code == 404
+    assert api.post(PEDIDOS, {}, format="json", HTTP_X_FORWARDED_FOR="2.2.2.2, 203.0.113.8").status_code == 422
 
 
 def test_ip_nao_e_guardado_em_claro(api, limite_3):

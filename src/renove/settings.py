@@ -77,6 +77,8 @@ INSTALLED_APPS = [
     # Frente 2 (o esqueleto de `clientes` é da Frente 5; a agenda precisa dele)
     "clientes",
     "agenda",
+    # Frente 3
+    "publico",
     # Frente 4
     "painel",
     # As demais frentes adicionam seus apps aqui (agenda, clientes, combos, ...)
@@ -227,6 +229,9 @@ LIMITES_REQUISICAO = [
         "maximo": 20,
         "janela_s": 3600,
     },
+    # Minha área (Frente 3): o token tem 256 bits, então adivinhar é inviável; o limite só corta abuso.
+    {"nome": "area_leitura", "metodo": "GET", "prefixo": "/api/publico/area/", "maximo": 300, "janela_s": 3600},
+    {"nome": "area_cancelamento", "metodo": "POST", "prefixo": "/api/publico/area/", "maximo": 30, "janela_s": 3600},
     # O bloqueio do login é por e-mail (exigência da especificação) e permite travar a Ana de
     # propósito; estes limites por IP encarecem a força bruta e o abuso, sem substituir o bloqueio.
     {"nome": "login", "metodo": "POST", "prefixo": "/api/auth/login", "maximo": 30, "janela_s": 3600},

@@ -1,0 +1,32 @@
+{% extends "publico/base_publico.html" %}
+{% load static %}
+{% block titulo %}Minha área · Renove{% endblock %}
+{% block conteudo %}
+<div id="carregando" class="cartao suave">Carregando…</div>
+<div id="msg-area" class="msg" role="alert"></div>
+
+<div id="conteudo-area" hidden>
+  <h1 id="ola"></h1>
+
+  <section aria-labelledby="titulo-proximos">
+    <h2 id="titulo-proximos">Próximos horários</h2>
+    <div id="proximos"></div>
+  </section>
+
+  <section id="secao-combos" hidden aria-labelledby="titulo-combos">
+    <h2 id="titulo-combos">Meus combos</h2>
+    <div id="combos"></div>
+  </section>
+
+  <section id="secao-anteriores" hidden aria-labelledby="titulo-anteriores">
+    <h2 id="titulo-anteriores">Recentes</h2>
+    <div id="anteriores"></div>
+  </section>
+
+  <div class="acoes">
+    <a class="botao" href="/agendar/">Pedir novo horário</a>
+    <a class="botao secundario" id="whatsapp-ana" target="_blank" rel="noopener" hidden>Falar com a Ana no WhatsApp</a>
+  </div>
+</div>
+{% endblock %}
+{% block scripts_publico %}<script src="{% static 'js/minha_area.js' %}"></script>{% endblock %}
