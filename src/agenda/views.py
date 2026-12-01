@@ -1,7 +1,7 @@
 from datetime import date, datetime, time, timedelta
 from uuid import UUID
 
-from django.db.models import Q
+from django.db.models import Exists, OuterRef, Q, Subquery
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -71,6 +71,17 @@ class HorariosLivresPainelView(APIView):
         return Response(_janelas(horarios_livres(servico, data, para_site=False)))
 
 
+def _anotar_combo_e_venda(consulta):
+    """Para a tela da agenda: nome do combo vinculado e se a sessão avulsa já tem venda (Frente 5).
+    Import tardio: a agenda não depende dos combos para funcionar; só a TELA mostra esses dados."""
+    from combos.models import ComboCliente, Venda
+
+    return consulta.annotate(
+        combo_nome=Subquery(ComboCliente.objects.filter(pk=OuterRef("combo_id")).values("nome")[:1]),
+        venda_registrada=Exists(Venda.objects.filter(agendamento=OuterRef("pk"), estornada_em__isnull=True)),
+    )
+
+
 class AgendaView(APIView):
     """GET /api/agenda?de=AAAA-MM-DD&ate=AAAA-MM-DD (RF-09).
 
@@ -86,7 +97,9 @@ class AgendaView(APIView):
         fuso, agora = relogio.fuso(), relogio.agora()
         inicio = combinar(de, time.min, fuso)
         fim = combinar(ate, time.min, fuso) + timedelta(days=1)
-        agendamentos = Agendamento.objects.select_related("cliente").filter(inicio__lt=fim, fim__gt=inicio)
+        agendamentos = _anotar_combo_e_venda(
+            Agendamento.objects.select_related("cliente").filter(inicio__lt=fim, fim__gt=inicio)
+        )
         if request.query_params.get("incluir_liberados") != "1":
             agendamentos = agendamentos.filter(status__in=STATUS_QUE_OCUPAM).exclude(
                 Q(status=StatusAgendamento.SOLICITADO, expira_em__lte=agora)
