@@ -1,4 +1,5 @@
 -r requirements.txt
-pytest>=8.3
-pytest-django>=4.9
-ruff>=0.8
+pytest>=8.3,<10
+pytest-django>=4.9,<5
+# Fixado na série 0.17: uma versão nova do ruff pode ligar regras novas e quebrar o CI sem ninguém ter mudado nada.
+ruff>=0.17,<0.18

@@ -32,7 +32,17 @@ ruff check .
 
 **SQLite (só para teste rápido).** Sem Docker: `DATABASE_URL=sqlite:///dev.sqlite3`. Serve para quase tudo,
 **mas não vale para os testes de concorrência** (CT-07, CT-08, CT-20): travas e restrição de exclusão só existem no PostgreSQL.
-Antes de abrir PR, rode a suíte no PostgreSQL (o CI faz isso).
+Antes de abrir PR, rode a suíte no PostgreSQL (o CI faz isso, em Python 3.12 e 3.13).
+
+### Escrevendo teste de concorrência (CT-07, CT-08, CT-20)
+
+Veja o modelo pronto em [`src/tests/test_concorrencia_infra.py`](../src/tests/test_concorrencia_infra.py). Cuidados que pegam todo mundo:
+
+- **`@pytest.mark.django_db(transaction=True)`** é obrigatório. Sem ele, o pytest-django roda o teste inteiro dentro de uma transação e
+  as threads nunca disputam nada: o teste passa **sem provar coisa alguma**.
+- Cada thread usa a **própria conexão** e a fecha no fim (`connections.close_all()` no `finally`).
+- Solte todas as threads juntas com `threading.Barrier`, e **colete as exceções das threads** (uma exceção numa thread some em silêncio).
+- Só vale em PostgreSQL; marque com `skipif(connection.vendor != "postgresql")` como no modelo.
 
 ## 2. Estrutura e donos
 
