@@ -49,3 +49,36 @@ input[type=date] { width: 100%; min-height: var(--toque); padding: .5rem .75rem;
 .cancelamento { margin-top: .25rem; border-top: 1px solid var(--cor-borda); padding-top: .25rem; }
 .cancelamento input[type=text] { width: 100%; }
 .item-agenda > .acoes { grid-column: 1 / -1; margin-top: 0; }
+
+/* Frente 5 — clientes, ficha, vendas, agendar direto */
+.busca-clientes { margin-bottom: 8px; }
+.busca-clientes input[type=search], .resultados + * input, input[type=search] {
+  width: 100%; min-height: var(--toque); padding: .5rem .75rem; font: inherit; background: #fff;
+  border: 1px solid #8a948f; border-radius: var(--raio); }
+.lista-clientes { list-style: none; padding: 0; margin: 0; }
+.item-cliente { display: flex; flex-direction: column; text-decoration: none; color: inherit; margin-bottom: 8px; min-height: var(--toque); }
+.item-cliente:hover { border-color: var(--cor-primaria); }
+.lista-simples { padding-left: 1.1rem; margin: 0; }
+.lista-simples li { margin: .4rem 0; overflow-wrap: anywhere; }
+.lista-simples li.estornada { color: var(--cor-texto-suave); }
+.movimentos { padding-left: 1.1rem; font-size: .95rem; }
+.combo-item p { margin: .25rem 0; }
+.campo { margin-top: .25rem; }
+.campo select, .campo input { width: 100%; }
+.pequeno { font-size: .9rem; }
+.resultados { display: flex; flex-direction: column; gap: 6px; margin: 6px 0; }
+.resultado { justify-content: flex-start; text-align: left; }
+.escolhida { font-weight: 600; }
+.link-botao { background: none; border: 0; color: var(--cor-primaria); text-decoration: underline; padding: 0; min-height: var(--toque); font-weight: 400; }
+.link-botao:hover { background: none; }
+.grade-horarios { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 6px; margin: 8px 0; }
+button.horario { background: #fff; color: var(--cor-primaria); padding: 0; }
+button.horario[aria-pressed="true"] { background: var(--cor-primaria); color: #fff; }
+button.perigo { background: var(--cor-erro); border-color: var(--cor-erro); color: #fff; }
+.link-area { word-break: break-all; padding: 8px; background: #f3f3f0; border-radius: var(--raio); margin: 6px 0; }
+.form-venda { margin-top: 8px; border-color: var(--cor-primaria); }
+.implantacao { margin: .75rem 0; }
+.implantacao summary { min-height: var(--toque); display: flex; align-items: center; cursor: pointer; }
+input[type=tel], input[type=number] { width: 100%; min-height: var(--toque); padding: .5rem .75rem; font: inherit;
+  background: #fff; border: 1px solid #8a948f; border-radius: var(--raio); }
+.grade-horarios > p { grid-column: 1 / -1; margin: 0; }

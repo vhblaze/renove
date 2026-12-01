@@ -189,3 +189,4 @@ input[type=tel] {
 .confirmacao p { margin: 0 0 .5rem; }
 button.perigo { background: var(--cor-erro); border-color: var(--cor-erro); }
 button.perigo:hover { background: #821b1b; }
+.grade-horarios > p { grid-column: 1 / -1; }

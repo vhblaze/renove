@@ -88,3 +88,19 @@ def test_minha_area_mostra_saldo_e_validade_dos_combos(api, cliente, carga):
     assert (mensal_area["total"], mensal_area["usadas"], mensal_area["agendadas"], mensal_area["disponiveis"]) == (5, 2, 0, 3)
     assert "id" not in mensal_area
     assert vencido.combo.status == "VENCIDO"
+
+
+# ---- Páginas -----------------------------------------------------------------------------------------------
+
+
+def test_paginas_de_clientes_exigem_a_ana(client, cliente):
+    assert client.get("/painel/clientes/")["Location"] == "/entrar/"
+    assert client.get(f"/painel/clientes/{cliente.id}/")["Location"] == "/entrar/"
+
+
+def test_paginas_de_clientes_tem_menu_e_scripts(client, ana, cliente):
+    client.force_login(ana)
+    lista = client.get("/painel/clientes/").content.decode()
+    ficha = client.get(f"/painel/clientes/{cliente.id}/").content.decode()
+    assert 'id="contador-pendentes"' in lista and "js/painel_clientes.js" in lista
+    assert "js/painel_ficha.js" in ficha and 'href="/painel/clientes/"' in ficha
