@@ -3,6 +3,32 @@
 **Dono:** _a definir_ · **Papel sugerido:** full-stack com foco em front-end mobile
 **Leia antes:** `00_visao_geral.md` · **Seções do documento original:** 4, 8.1–8.3, 9.3, 9.4, 11, 12
 
+## Status da entrega (atualizado em 01/12/2026)
+
+**Implementado e testado** (`src/tests/test_publico.py`): T01 Início (`/`), T02–T04 pedido em três passos (`/agendar/`),
+T05 Minha área (`/area/<token>/`) e as rotas `GET /api/publico/catalogo`, `POST /api/publico/solicitacoes`
+(CSRF + `Idempotency-Key` + limite por IP), `GET /api/publico/area/{token}` e
+`POST /api/publico/area/{token}/agendamentos/{codigo}/cancelamento`. CT-09, CT-10, CT-11, CT-16, CT-17 e CT-18 automatizados;
+CT-36 conferido num celular emulado de 360 px (sem rolagem horizontal, fluxo pedir → acompanhar → cancelar).
+
+Do mínimo da Frente 5 que a área pública precisava, ficou pronto `clientes/servicos.py`: `localizar_ou_criar_por_celular`
+(RN-09, UC02 A5), `novo_token_area` e `cliente_pelo_token`.
+
+**Decisões que o grupo precisa conhecer**
+
+| Decisão | Por quê |
+|---|---|
+| O link da Minha área só aparece na confirmação quando a cliente **nasceu naquele pedido** | Com celular já cadastrado, quem digitou pode não ser a dona do número; devolver um link abriria os dados dela (RN-09, RN-25, CT-11). Ela usa o link que já tem ou pede um novo à Ana |
+| Token derivado da `Idempotency-Key` com HMAC da `SECRET_KEY` (256 bits) | A repetição do mesmo envio (CT-09) devolve o **mesmo** link sem guardar o token em claro (só o SHA-256 vai ao banco) |
+| A página da Minha área fica em `/area/<token>/` | O filtro de log (`core.logs`) já mascara qualquer caminho com `/area/`; a página também é `no-store` |
+| Pedido vencido aparece como "Expirado" na hora | Expiração "preguiçosa" do contrato da agenda (item 4) |
+
+**Pendências**
+
+- **RF-07 (saldo de combos na Minha área):** a API já devolve `combos: []` e a tela esconde a seção; falta a Frente 5 (`ComboCliente`).
+- **Novo link da Minha área pelo painel da Ana:** a função `clientes.servicos.novo_token_area` existe; falta o botão/rota no painel (Frente 4/5).
+- RNF-04 (teste com 5 pessoas enviando pedido em até 90 s) e teste em aparelhos reais (RNF-13).
+
 ## Objetivo
 
 Tudo que a visitante e a cliente veem **sem login**: ver serviços e preços, escolher horário, enviar pedido em 3 passos e acompanhar tudo pela **Minha área** (link secreto). É a porta de entrada do negócio (OBJ-01: ≥ 30% dos agendamentos vindos do site).
