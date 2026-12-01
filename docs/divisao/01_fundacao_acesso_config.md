@@ -3,16 +3,18 @@
 **Dono:** _a definir_ · **Papel sugerido:** líder técnico / DevOps
 **Leia antes:** `00_visao_geral.md` · **Seções do documento original:** 3.4, 5.1, 12, 13, 16
 
-## Status da entrega (atualizado)
+## Status da entrega (atualizado em 02/11/2026)
 
-Implementado e testado (122 testes, SQLite; Postgres roda no CI): esqueleto Django/DRF, migrações, carga inicial, conta da Ana por comando
+**Feito e testado** (177 testes em PostgreSQL 16, CI verde): esqueleto Django/DRF, migrações, carga inicial, conta da Ana por comando
 (senha temporária + código de recuperação), login com bloqueio (5 falhas/15 min), sessão de 8 h, troca obrigatória de senha, recuperação por código,
 serviços e planos (API), configuração e funcionamento (API) com gancho para agendamentos afetados, relógio injetável, formatos pt-BR,
-limite por IP, agendador de rotinas (+ endpoint para cron), backup por `pg_dump`, CI, telas T06 e T14.
-Guia para as demais frentes: [`../guia_base_tecnica.md`](../guia_base_tecnica.md).
+limites por IP, agendador de rotinas (+ endpoint para cron), backup e **teste de restauração**, revisão de segurança, README testado do zero,
+guia de deploy gratuito, CI, telas T06 e T14.
 
-**Ainda pendente (depende de contas/ambientes que não estão no repositório):** deploy em homologação e produção (hospedagem, banco e e-mail em nome da Ana),
-monitor externo (RNF-07), teste de restauração do backup (RNF-16), validar o CI no GitHub, testar T06/T14 em celular real e nos navegadores de RNF-13.
+**Pendente (depende de contas, dispositivos e decisões):** tudo está em [`../checklist_final_frente1.md`](../checklist_final_frente1.md):
+deploy em homologação/produção, monitor e cron, teste em celular de 360 px e nos navegadores do RNF-13, backup externo com segredos, decisões D1 a D9.
+
+Guias: [técnico](../guia_base_tecnica.md) · [deploy](../guia_deploy_homologacao.md) · [backup](../guia_backup_restauracao.md) · [segurança](../seguranca_revisao_f1.md).
 
 ## Objetivo
 

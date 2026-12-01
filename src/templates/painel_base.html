@@ -1,11 +1,12 @@
 {% extends "base.html" %}
+{% load static %}
 {% block topo %}
 <header class="topo">
   <a class="marca" href="/painel/">Renove</a>
   <nav aria-label="Menu da Ana">
     <a href="/painel/">Agenda</a>
-    {# Frente 4: contador de pedidos pendentes em TODAS as telas da Ana (RF-10), ex.:
-       <a href="/painel/pedidos/">Pedidos <span class="contador" id="contador-pendentes">3</span></a> #}
+    {# Frente 4: contador de pedidos pendentes em TODAS as telas da Ana (RF-10, R-01) #}
+    <a href="/painel/pedidos/">Pedidos <span class="contador" id="contador-pendentes" hidden></span></a>
     <a href="/painel/configuracao/">Configuração</a>
     <button type="button" class="link" id="sair">Sair</button>
   </nav>
@@ -18,5 +19,6 @@
     window.location.href = "/entrar/";
   });
 </script>
+<script src="{% static 'js/painel_contador.js' %}"></script>
 {% block scripts_painel %}{% endblock %}
 {% endblock %}
