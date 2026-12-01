@@ -1,0 +1,51 @@
+/* Painel da Ana (Frente 4). Usa só os tokens de renove.css: trocar a identidade visual lá muda aqui também. */
+
+a.botao.secundario { background: #fff; color: var(--cor-primaria); }
+a.botao.secundario:hover { background: #eef5f2; }
+
+/* T08 — Pedidos pendentes: um cartão por pedido (no celular, tabela não cabe em 360 px). */
+.pedido { padding: 12px 16px; }
+.pedido .quando { font-size: 1.1rem; font-weight: 700; }
+.pedido .linha { margin: .15rem 0; overflow-wrap: anywhere; }
+.pedido .acoes { margin-top: .5rem; }
+.pedido .acoes > * { flex: 1 1 auto; }
+.prazo { display: inline-block; margin: .25rem 0; font-size: .95rem; }
+/* Prazo curto: destaque com ícone E texto, nunca só cor (seção 11.3). */
+.prazo.urgente { font-weight: 700; color: var(--cor-erro); }
+.recusa { margin-top: .75rem; border-top: 1px solid var(--cor-borda); padding-top: .5rem; }
+.recusa input { width: 100%; }
+.vazio { text-align: center; padding: 24px 16px; }
+
+/* T07 — Agenda do dia e da semana */
+.agenda-topo { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.agenda-topo h1 { margin: 0; }
+.modo { display: flex; gap: 4px; }
+.modo button[aria-pressed="true"] { background: var(--cor-primaria); color: #fff; }
+.navegar { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; margin: 12px 0 4px; }
+.navegar button { min-width: var(--toque); font-size: 1.2rem; }
+#titulo-periodo { margin: 8px 0 12px; }
+button.pequeno { padding: 0 .8rem; }
+.dia-agenda h3 { margin: 0 0 .5rem; font-size: 1rem; }
+.link-dia { background: none; border: 0; color: var(--cor-primaria); padding: 0; min-height: var(--toque);
+  font-weight: 700; text-decoration: underline; justify-content: flex-start; }
+.link-dia:hover { background: none; }
+.lista-agenda { list-style: none; margin: 0; padding: 0; }
+.item-agenda { display: grid; grid-template-columns: 6.2rem 1fr; gap: 8px; padding: .6rem 0;
+  border-top: 1px solid var(--cor-borda); }
+.item-agenda:first-child { border-top: 0; }
+.item-agenda .hora { font-weight: 700; font-variant-numeric: tabular-nums; }
+.item-agenda .corpo { min-width: 0; overflow-wrap: anywhere; }
+.item-agenda .acoes { margin-top: .35rem; }
+.item-agenda.bloqueio { background: #f0f0ee; margin: 0 -16px; padding-left: 16px; padding-right: 16px; }
+.situacao { font-size: .95rem; }
+.situacao-solicitado { font-weight: 700; }
+.situacao-nao_compareceu { color: var(--cor-erro); }
+fieldset.opcoes { border: 0; padding: 0; margin: .75rem 0 0; }
+fieldset.opcoes legend { font-weight: 600; padding: 0; }
+input[type=date] { width: 100%; min-height: var(--toque); padding: .5rem .75rem; font: inherit; color: inherit;
+  background: #fff; border: 1px solid #8a948f; border-radius: var(--raio); }
+/* `hidden` tem de vencer classes com display próprio (ex.: .grade-2 { display: grid }). */
+#bloqueio-livre[hidden], .recusa[hidden], #form-bloqueio[hidden] { display: none; }
+.cancelamento { margin-top: .25rem; border-top: 1px solid var(--cor-borda); padding-top: .25rem; }
+.cancelamento input[type=text] { width: 100%; }
+.item-agenda > .acoes { grid-column: 1 / -1; margin-top: 0; }
