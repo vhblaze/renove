@@ -78,9 +78,21 @@
         caixaLink.append(el("div", { class: "link-area", texto: r.link }), el("div", { class: "acoes" }, [U.linkWhatsApp(r.avisar_cliente, "Enviar no WhatsApp")]));
       } catch (erro) { U.tratarErro(erro, caixaLink); }
     });
+    // LGPD (RF-31, RN-28): apaga nome, celular e e-mail; atendimentos e vendas ficam, sem identificação.
+    const caixaLgpd = el("div", { class: "msg", role: "alert" });
+    const anonimizar = el("button", { type: "button", class: "secundario pequeno", texto: "Anonimizar dados (LGPD)" });
+    U.confirmarDuasVezes(anonimizar, "Confirmar: não dá para desfazer", async function () {
+      try {
+        await Renove.api("POST", "/api/clientes/" + id + "/anonimizacao", { confirmar: true });
+        window.location.href = "/painel/clientes/";
+      } catch (erro) { U.tratarErro(erro, caixaLgpd); }
+    });
     return secao(c.nome, [
       el("div", { class: "acoes" }, [U.linkWhatsApp("https://wa.me/" + c.celular.replace(/\D/g, ""), "Conversar no WhatsApp"), gerar]),
       caixaLink, form,
+      el("details", { class: "lgpd" }, [el("summary", { texto: "Pedido de exclusão de dados" }),
+        el("p", { class: "suave", texto: "Substitui nome, celular e e-mail. Os atendimentos e vendas continuam nos relatórios, sem identificar a cliente." }),
+        anonimizar, caixaLgpd]),
     ]);
   }
 

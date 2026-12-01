@@ -13,12 +13,14 @@ urlpatterns = [
     path("api/", include("publico.urls")),
     path("api/", include("clientes.urls")),
     path("api/", include("combos.urls")),
+    path("api/", include("gestao.urls")),
     # --- Páginas ---
     path("", include("core.urls_paginas")),
     path("", include("contas.urls_paginas")),
     path("", include("configuracao.urls_paginas")),
     path("", include("painel.urls_paginas")),
     path("", include("publico.urls_paginas")),
+    path("", include("gestao.urls_paginas")),
 ]
 
 # Login próprio do admin burla o bloqueio por tentativas: só em dev (veja settings.ADMIN_HABILITADO).

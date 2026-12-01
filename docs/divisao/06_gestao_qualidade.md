@@ -3,6 +3,16 @@
 **Dono:** _a definir_ · **Papel sugerido:** full-stack + QA / ponte com o Grupo 8 e com a cliente
 **Leia antes:** `00_visao_geral.md` · **Seções do documento original:** 8.10 (anonimização), 8.12, 8.13, 9.9, 9.10, 14, 15, 16, 17, 18, 19
 
+## Status da entrega (atualizado em 01/12/2026)
+
+**Implementado e testado** (`src/tests/test_gestao.py`): despesas (RF-29), indicadores do período com clientes atendidas/novas/
+recorrentes, receita por serviço e plano, despesas, saldo e faltas (RF-30, US-12), clientes sem retorno há mais de 60 dias com
+WhatsApp, lembretes de amanhã por `wa.me` (RF-19), anonimização a pedido e rotina de retenção (RF-31, RN-28, CT-34) e exportação
+CSV (RF-32). Tela **Gestão** (`/painel/gestao/`). Manual da Ana: [`../manual_ana.md`](../manual_ana.md).
+
+**Não feito (Could):** e-mail automático 24 h antes (RF-20, depende do provedor de e-mail, D6) e feed `.ics` (RF-21).
+**Depende de pessoas:** deploy nas contas da Ana, teste com 5 pessoas (RNF-04), aparelhos reais (RNF-13), respostas Q-01 a Q-12.
+
 ## Objetivo
 
 Duas missões:
