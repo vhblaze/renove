@@ -109,25 +109,141 @@
     return form;
   }
 
+  /* Realizado / falta / correção (US-07): o débito do combo acontece no servidor, na mesma transação. */
+  async function concluirAtendimento(a, acao, corpoExtra, caixa, acoes) {
+    try {
+      const r = await Renove.api("POST", "/api/agendamentos/" + a.id + "/" + acao, Object.assign({ versao: a.versao }, corpoExtra || {}));
+      const textos = { realizado: "Realizado", falta: "Falta registrada", correcao: "Corrigido para realizado" };
+      const debito = a.combo_id && acao !== "correcao" ? " Uma sessão do combo foi descontada." : "";
+      Renove.mostrar(msgAgenda, "ok", textos[acao] + ": " + a.cliente.nome + ", " + horaDe(a.inicio) + "." + debito);
+      if (r.sugerir_venda) {
+        // RN-15: sessão avulsa concluída ⇒ oferece registrar a venda com o preço copiado do agendamento.
+        acoes.textContent = "";
+        acoes.append(await PainelUtil.formVenda({
+          clienteId: r.sugerir_venda.cliente_id, agendamentoId: r.sugerir_venda.agendamento_id,
+          descricao: r.sugerir_venda.descricao, valorCentavos: r.sugerir_venda.valor_centavos, hoje: hoje,
+          aoConcluir: function () { Renove.mostrar(msgAgenda, "ok", "Venda registrada."); carregar(); },
+          aoFechar: carregar,
+        }));
+        return;
+      }
+      carregar();
+    } catch (erro) {
+      tratarErro(erro, caixa);
+      if (["VERSAO_DESATUALIZADA", "TRANSICAO_INVALIDA", "AINDA_NAO_COMECOU"].indexOf(erro.codigo) >= 0) setTimeout(carregar, 1500);
+    }
+  }
+
+  function botaoConfirmado(texto, confirmar, acao) {
+    const b = el("button", { type: "button", class: "secundario pequeno", texto: texto });
+    PainelUtil.confirmarDuasVezes(b, confirmar, acao);
+    return b;
+  }
+
+  /* Remarcar (US-08): escolhe o dia, vê os horários livres do painel e confirma. Só a Ana remarca (D-05). */
+  function formRemarcar(a, aoTerminar) {
+    const caixa = el("div", { class: "msg", role: "alert" });
+    const dia = el("input", { type: "date", value: diaDe(a.inicio) });
+    const idDia = "remarcar-dia-" + a.id;
+    dia.id = idDia;
+    const motivo = el("input", { type: "text", maxlength: "150", placeholder: "Motivo (opcional)" });
+    const grade = el("div", { class: "grade-horarios" });
+    const voltar = el("button", { type: "button", class: "secundario pequeno", texto: "Voltar" });
+    const form = el("div", { class: "cancelamento" }, [
+      el("label", { for: idDia, texto: "Novo dia" }), dia, el("p", { class: "suave", texto: "Escolha o novo horário:" }),
+      grade, motivo, caixa, el("div", { class: "acoes" }, [voltar]),
+    ]);
+    async function carregarHorarios() {
+      grade.textContent = "Carregando…";
+      try {
+        const janelas = await Renove.api("GET", "/api/agenda/horarios-livres?servico=" + a.servico_id + "&data=" + dia.value);
+        grade.textContent = "";
+        if (!janelas.length) grade.append(el("p", { class: "suave", texto: "Nenhum horário livre neste dia." }));
+        janelas.forEach(function (j) {
+          const b = el("button", { type: "button", class: "horario", texto: horaDe(j.inicio) });
+          b.addEventListener("click", async function () {
+            b.disabled = true;
+            try {
+              const r = await Renove.api("POST", "/api/agendamentos/" + a.id + "/remarcacao",
+                { versao: a.versao, inicio: j.inicio, motivo: motivo.value.trim() });
+              Renove.mostrar(msgAgenda, "ok", "Remarcado: " + a.cliente.nome + " para " + rotuloDia(diaDe(r.inicio)) + " às " + horaDe(r.inicio) + ".");
+              msgAgenda.append(el("div", { class: "acoes" }, [PainelUtil.linkWhatsApp(r.avisar_cliente, "Avisar cliente no WhatsApp")]));
+              data = diaDe(r.inicio);
+              aoTerminar(true);
+            } catch (erro) { tratarErro(erro, caixa); b.disabled = false; }
+          });
+          grade.append(b);
+        });
+      } catch (erro) { grade.textContent = ""; tratarErro(erro, caixa); }
+    }
+    dia.addEventListener("change", carregarHorarios);
+    voltar.addEventListener("click", function () { aoTerminar(false); });
+    carregarHorarios();
+    return form;
+  }
+
   function linhaAgendamento(a) {
-    const combo = a.combo_id ? " · usa combo" : "";
+    const combo = a.combo_id ? " · combo" + (a.combo_nome ? ": " + a.combo_nome : "") : "";
+    const caixa = el("div", { class: "msg", role: "alert" });
     let acoes = null;
     if (a.status === "CONFIRMADO") {
+      const comecou = Date.parse(a.inicio) <= agoraEstimado();
       const cancelar = el("button", { type: "button", class: "secundario pequeno", texto: "Cancelar" });
-      acoes = el("div", { class: "acoes" }, [cancelar]);
+      const botoes = [];
+      if (comecou) {
+        botoes.push(
+          botaoConfirmado("✔ Realizado", "Confirmar realizado", function () { return concluirAtendimento(a, "realizado", null, caixa, acoes); }),
+          botaoConfirmado("✖ Faltou", "Confirmar falta", function () { return concluirAtendimento(a, "falta", null, caixa, acoes); })
+        );
+      } else {
+        const remarcar = el("button", { type: "button", class: "secundario pequeno", texto: "Remarcar" });
+        remarcar.addEventListener("click", function () {
+          acoes.textContent = "";
+          acoes.append(formRemarcar(a, function (feito) { if (feito) { carregar(); return; } restaurar(); }));
+        });
+        botoes.push(remarcar);
+      }
+      botoes.push(cancelar);
+      acoes = el("div", { class: "acoes" }, botoes.concat([caixa]));
+      function restaurar() { acoes.textContent = ""; botoes.concat([caixa]).forEach(function (b) { acoes.append(b); }); }
       cancelar.addEventListener("click", function () {
         acoes.textContent = "";
         acoes.append(formCancelamento(a, function (cancelou) {
           if (cancelou) { carregar(); return; }
-          acoes.textContent = "";
-          acoes.append(cancelar);
+          restaurar();
+        }));
+      });
+    } else if (a.status === "NAO_COMPARECEU") {
+      const corrigir = el("button", { type: "button", class: "secundario pequeno", texto: "Corrigir: foi realizado" });
+      acoes = el("div", { class: "acoes" }, [corrigir, caixa]);
+      corrigir.addEventListener("click", function () {
+        const motivo = el("input", { type: "text", maxlength: "200", placeholder: "Motivo (obrigatório), ex.: marquei errado" });
+        const ok = el("button", { type: "button", class: "pequeno", texto: "Confirmar correção" });
+        acoes.textContent = "";
+        acoes.append(motivo, ok, caixa);
+        motivo.focus();
+        ok.addEventListener("click", function () {
+          if (!motivo.value.trim()) { Renove.mostrar(caixa, "erro", "Informe o motivo da correção."); return; }
+          concluirAtendimento(a, "correcao", { motivo: motivo.value.trim() }, caixa, acoes);
+        });
+      });
+    } else if (a.status === "REALIZADO" && !a.combo_id && a.venda_registrada === false) {
+      const vender = el("button", { type: "button", class: "secundario pequeno", texto: "Registrar venda (" + PainelUtil.moeda(a.preco_centavos) + ")" });
+      acoes = el("div", { class: "acoes" }, [vender]);
+      vender.addEventListener("click", async function () {
+        acoes.textContent = "";
+        acoes.append(await PainelUtil.formVenda({
+          clienteId: a.cliente.id, agendamentoId: a.id, descricao: a.servico_nome + " (avulsa)",
+          valorCentavos: a.preco_centavos, hoje: hoje,
+          aoConcluir: function () { Renove.mostrar(msgAgenda, "ok", "Venda registrada."); carregar(); },
+          aoFechar: carregar,
         }));
       });
     }
     const filhos = [
       el("div", { class: "hora", texto: horaDe(a.inicio) + "–" + horaDe(a.fim) }),
       el("div", { class: "corpo" }, [
-        el("div", {}, [el("strong", { texto: a.cliente.nome }), " — " + a.servico_nome + combo]),
+        el("div", {}, [el("a", { href: "/painel/clientes/" + a.cliente.id + "/", texto: a.cliente.nome }), " — " + a.servico_nome + combo]),
         el("div", { class: "situacao situacao-" + a.status.toLowerCase(), texto: SITUACAO[a.status] || a.status }),
         a.status === "SOLICITADO" ? el("a", { href: "/painel/pedidos/", texto: "Decidir em Pedidos" }) : null,
       ]),
@@ -288,6 +404,12 @@
         Renove.mostrar(msgBloqueio, "erro", Renove.linhasDoErro(erro));
       }
     } finally { botao.disabled = false; }
+  });
+
+  // "+ Agendar" (painel_agendar.js) avisa quando gravou: a agenda vai para o dia do novo agendamento.
+  document.addEventListener("agenda:recarregar", function (e) {
+    if (e.detail && e.detail.data) data = e.detail.data;
+    carregar();
   });
 
   /* ---------- Início: o "hoje" vem do servidor ---------- */

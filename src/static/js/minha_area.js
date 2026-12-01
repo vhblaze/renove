@@ -104,12 +104,25 @@
     dados.anteriores.forEach(function (item) { anteriores.append(cartao(item, false)); });
     $("secao-anteriores").hidden = !dados.anteriores.length;
 
-    // RF-07: combos chegam com a Frente 5; sem combos, a seção fica escondida.
+    // RF-07 / US-03: saldo e validade dos combos.
     const combos = $("combos");
     combos.textContent = "";
     (dados.combos || []).forEach(function (combo) {
-      const c = P.el("article", "cartao");
-      c.append(P.el("h3", "", combo.nome), P.el("p", "", combo.resumo || ""));
+      const c = P.el("article", "cartao combo");
+      const etiqueta = {
+        ATIVO: "✔ Ativo", ESGOTADO: "• Todas as sessões usadas", VENCIDO: "⌛ Vencido",
+      }[combo.status] || combo.status;
+      c.append(
+        P.el("h3", "", combo.nome),
+        P.el("span", "situacao " + (combo.status === "ATIVO" ? "confirmado" : "liberado"), etiqueta),
+        P.el("p", "", combo.total + " sessões · " + combo.usadas + (combo.usadas === 1 ? " usada · " : " usadas · ") +
+          combo.agendadas + (combo.agendadas === 1 ? " agendada · " : " agendadas · ") +
+          combo.disponiveis + (combo.disponiveis === 1 ? " disponível" : " disponíveis")),
+        P.el("p", "suave", (combo.status === "VENCIDO" ? "Venceu em " : "Válido até ") + P.ddmmaaaa(combo.valido_ate))
+      );
+      if (combo.status === "VENCIDO" && combo.disponiveis > 0) {
+        c.append(P.el("p", "msg aviso", combo.disponiveis + (combo.disponiveis === 1 ? " sessão não usada foi perdida" : " sessões não usadas foram perdidas") + " com o vencimento."));
+      }
       combos.append(c);
     });
     $("secao-combos").hidden = !(dados.combos && dados.combos.length);

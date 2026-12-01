@@ -3,6 +3,15 @@
 **Dono:** _a definir_ · **Papel sugerido:** back-end com forte atenção a transações (+ telas de clientes/vendas)
 **Leia antes:** `00_visao_geral.md` · **Seções do documento original:** 5.2, 6.2, 6.4, 8.7, 8.9, 8.10, 9.7, 9.8, 10.3, 16
 
+## Status da entrega (atualizado em 01/12/2026)
+
+**Implementado e testado** (`src/tests/test_combos.py`, `src/tests/test_clientes.py`): app `combos` (ComboCliente, MovimentoCombo imutável
+com número sequencial, Venda), débito/estorno com o combo travado, débito na MESMA transação da agenda pelo gancho
+(`combos/ganchos.py`), vínculo RN-16 na criação, aprovação e remarcação, vendas com desconto/motivo e estorno, vencimento
+diário (00:10), migração de combos em andamento (data original + sessões já usadas viram débitos "migração").
+Telas: Clientes (T10), ficha com combos, movimentos, vendas e novo link da Minha área (T11).
+CT-19 a CT-30 automatizados; CT-20 com combo roda em PostgreSQL (CI).
+
 ## Objetivo
 
 Acabar com o controle de combos "de memória" (PR-02, PR-03): cadastro de clientes, venda de combos/sessões, **saldo calculado a partir de movimentos imutáveis** e **débito atômico** em realizado, falta e cancelamento tardio. É a frente com maior risco de bug financeiro (R-02) e a mais pesada em pontos do Sprint 1 (US-09 = 8 pts).

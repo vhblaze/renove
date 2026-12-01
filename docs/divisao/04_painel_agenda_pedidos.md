@@ -3,6 +3,15 @@
 **Dono:** _a definir_ · **Papel sugerido:** full-stack com foco em UI do painel (mobile)
 **Leia antes:** `00_visao_geral.md` · **Seções do documento original:** 4.2, 8.4–8.6, 8.8, 9.5, 9.6, 11
 
+## Status da entrega (atualizado em 01/12/2026)
+
+**Implementado e testado:** pedidos pendentes (aprovar com ou sem combo, recusar), agenda do dia/semana com bloqueios,
+**+ Agendar** (US-06, cliente cadastrada ou nova, horário livre, combo aplicável), **Realizado / Faltou** com confirmação,
+**corrigir falta**, **remarcar** com horários livres (US-08), cancelar (com débito tardio opcional) e venda sugerida ao
+concluir sessão avulsa. Rotas em `painel/atendimentos.py` e `painel/views.py`.
+
+**Pendente (Should):** tela do histórico do agendamento (a API `GET /api/agendamentos/{id}/historico` já existe).
+
 ## Objetivo
 
 O dia a dia da Ana, **no celular, entre uma sessão e outra**: ver a agenda, decidir pedidos rapidamente, agendar quem chamou no WhatsApp, cancelar/remarcar e avisar as clientes com um toque (`wa.me`). Pedido esquecido expira — o contador de pendentes é a peça-chave (R-01).

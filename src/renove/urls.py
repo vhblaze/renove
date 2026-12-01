@@ -11,6 +11,8 @@ urlpatterns = [
     path("api/", include("agenda.urls")),
     path("api/", include("painel.urls")),
     path("api/", include("publico.urls")),
+    path("api/", include("clientes.urls")),
+    path("api/", include("combos.urls")),
     # --- Páginas ---
     path("", include("core.urls_paginas")),
     path("", include("contas.urls_paginas")),

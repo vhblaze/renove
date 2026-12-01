@@ -20,8 +20,10 @@
 <h2 id="titulo-periodo" aria-live="polite">Carregando…</h2>
 
 <div class="acoes">
-  <button type="button" id="abrir-bloqueio">+ Bloqueio</button>
+  <button type="button" id="abrir-agendar">+ Agendar</button>
+  <button type="button" class="secundario" id="abrir-bloqueio">+ Bloqueio</button>
 </div>
+<div id="area-agendar"></div>
 
 <form id="form-bloqueio" class="cartao" hidden novalidate>
   <h2>Bloquear horário</h2>
@@ -52,5 +54,7 @@
 <div id="agenda-lista"></div>
 {% endblock %}
 {% block scripts_painel %}
+<script src="{% static 'js/painel_util.js' %}"></script>
 <script src="{% static 'js/painel_agenda.js' %}"></script>
+<script src="{% static 'js/painel_agendar.js' %}"></script>
 {% endblock %}

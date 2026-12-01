@@ -15,6 +15,7 @@ def agendamento_para_dict(ag: Agendamento) -> dict:
         "id": str(ag.id),
         "codigo": ag.codigo,
         "cliente": {"id": str(ag.cliente_id), "nome": ag.cliente.nome, "celular": ag.cliente.celular},
+        "servico_id": str(ag.servico_id),
         "servico_nome": ag.servico_nome,
         "duracao_min": ag.duracao_min,
         "preco_centavos": ag.preco_centavos,
@@ -28,6 +29,9 @@ def agendamento_para_dict(ag: Agendamento) -> dict:
         "motivo": ag.motivo,
         "expira_em": _iso(ag.expira_em),
         "versao": ag.versao,
+        # Preenchidos só quando a consulta anota (GET /api/agenda): nome do combo e se a sessão avulsa já foi vendida.
+        "combo_nome": getattr(ag, "combo_nome", None),
+        "venda_registrada": getattr(ag, "venda_registrada", None),
     }
 
 

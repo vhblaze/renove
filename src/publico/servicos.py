@@ -19,6 +19,8 @@ from agenda.models import Autor, Origem, StatusAgendamento
 from agenda.servicos import reservar
 from agenda.transicoes import transicionar
 from clientes import servicos as clientes
+from combos.models import StatusCombo
+from combos.servicos import saldo_para_dict
 from configuracao.models import Configuracao
 from core import relogio
 from core.erros import ErroDominio
@@ -180,11 +182,20 @@ def dados_da_area(cliente) -> dict:
         "primeiro_nome": partes[0] if partes else "",
         "proximos": proximos,
         "anteriores": anteriores,
-        # RF-07 (saldo de combos) depende da Frente 5; a tela esconde a seção enquanto a lista vier vazia.
-        "combos": [],
+        "combos": combos_da_area(cliente, agora),
         "whatsapp_ana": link_whatsapp_ana(cfg),
         "cancelamento_horas": cfg.cancelamento_sem_prejuizo_horas,
     }
+
+
+def combos_da_area(cliente, agora) -> list[dict]:
+    """RF-07 / US-03: saldo e validade. Vencidos aparecem por 60 dias, com as sessões perdidas; estornados não."""
+    corte = agora.date() - timedelta(days=DIAS_DE_HISTORICO)
+    combos = cliente.combos.exclude(status=StatusCombo.ESTORNADO).filter(valido_ate__gte=corte)
+    return [
+        {k: v for k, v in saldo_para_dict(c).items() if k != "id"}
+        for c in combos.order_by("valido_ate")
+    ]
 
 
 def cancelar_pela_cliente(cliente, codigo: str) -> dict:
