@@ -82,3 +82,13 @@ button.perigo { background: var(--cor-erro); border-color: var(--cor-erro); colo
 input[type=tel], input[type=number] { width: 100%; min-height: var(--toque); padding: .5rem .75rem; font: inherit;
   background: #fff; border: 1px solid #8a948f; border-radius: var(--raio); }
 .grade-horarios > p { grid-column: 1 / -1; margin: 0; }
+
+/* Frente 6 — gestão */
+.grade-indicadores { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 12px; }
+@media (min-width: 560px) { .grade-indicadores { grid-template-columns: repeat(3, 1fr); } }
+.indicador { display: flex; flex-direction: column; padding: 10px; border: 1px solid var(--cor-borda); border-radius: var(--raio); background: #fafaf8; }
+.indicador .rotulo { font-size: .9rem; color: var(--cor-texto-suave); }
+.indicador strong { font-size: 1.2rem; font-variant-numeric: tabular-nums; }
+.periodo-escolha { margin-bottom: 8px; }
+.exportar { margin-top: 12px; }
+.lgpd { margin-top: 1rem; } .lgpd summary { min-height: var(--toque); display: flex; align-items: center; cursor: pointer; }
