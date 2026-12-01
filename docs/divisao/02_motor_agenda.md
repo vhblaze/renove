@@ -3,6 +3,19 @@
 **Dono:** _a definir_ · **Papel sugerido:** back-end sênior (domínio e concorrência)
 **Leia antes:** `00_visao_geral.md` · **Seções do documento original:** 5.2, 6.3, 10.1, 10.2, 12 (RNF-01), 15.2
 
+## Status da entrega (atualizado em 02/11/2026)
+
+**Implementado e testado** (328 testes em PostgreSQL 16; os de concorrência exigem PostgreSQL): cálculo de horários livres (CT-01 a CT-06),
+`reservar` sob trava com RN-01/02/05/07/08, ciclo de vida completo da seção 6.3 (`transicionar`) com versão, eventos imutáveis e ganchos transacionais,
+remarcação, bloqueios com atalhos e RN-24, expiração (idempotente e "preguiçosa"), validador de funcionamento (CT-32), restrição de exclusão no PostgreSQL,
+e as rotas `GET /api/publico/disponibilidade`, `GET /api/agenda`, `GET /api/agenda/horarios-livres`, `POST/DELETE /api/bloqueios`, `GET /api/agendamentos/{id}/historico`.
+Testes de concorrência validados por mutação (CT-07, CT-08, CT-20).
+
+**Contrato para as Frentes 3, 4 e 5:** [`../agenda_contrato.md`](../agenda_contrato.md).
+
+**Fica para as outras frentes:** os endpoints HTTP de aprovar, recusar, cancelar, realizado, falta e remarcar (Frente 4), o `POST /api/publico/solicitacoes` (Frente 3, que chama `reservar`),
+e o débito de combo pelo gancho (Frente 5). O modelo `Cliente` é só um esqueleto (Frente 5).
+
 ## Objetivo
 
 Garantir que **nunca existam dois atendimentos no mesmo horário** e que o ciclo de vida do agendamento só avance por transições válidas. É o coração do sistema: todas as outras frentes de agenda chamam o que esta frente entrega.
