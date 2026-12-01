@@ -83,6 +83,8 @@ INSTALLED_APPS = [
     "painel",
     # Frente 5
     "combos",
+    # Frente 6
+    "gestao",
     # As demais frentes adicionam seus apps aqui (agenda, clientes, combos, ...)
 ]
 

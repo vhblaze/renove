@@ -1,0 +1,147 @@
+"""Gestão (Frente 6). Todas exigem a Ana.
+
+    GET/POST /api/despesas?de=&ate=        RF-29 · GET /api/despesas/categorias (sugestões)
+    PUT/DELETE /api/despesas/{id}
+    GET  /api/indicadores?de=&ate=         RF-30, US-12
+    GET  /api/lembretes                    RF-19: sessões CONFIRMADAS de amanhã com o link wa.me pronto
+    POST /api/clientes/{id}/anonimizacao   RF-31 {"confirmar": true}
+    GET  /api/exportacoes/{vendas|despesas|atendimentos}.csv?de=&ate=   RF-32 (Could)
+"""
+
+import csv
+from datetime import timedelta
+
+from django.http import HttpResponse
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from agenda.models import Agendamento, StatusAgendamento
+from agenda.views import _parse_data
+from combos.models import Venda
+from core import relogio
+from core.erros import ErroDominio
+from painel import whatsapp
+
+from . import anonimizacao, indicadores
+from .models import Despesa
+from .serializers import DespesaSerializer
+
+MAXIMO_DIAS = 370
+
+
+def _periodo(request):
+    de = _parse_data(request.query_params.get("de"), "de")
+    ate = _parse_data(request.query_params.get("ate"), "ate")
+    if ate < de or ate - de > timedelta(days=MAXIMO_DIAS):
+        raise ErroDominio("VALIDACAO", "Período inválido.", {"campos": {"ate": ["De 1 dia a 1 ano."]}}, status=422)
+    return de, ate
+
+
+def despesa_para_dict(d: Despesa) -> dict:
+    return {"id": str(d.id), "descricao": d.descricao, "categoria": d.categoria,
+            "valor_centavos": d.valor_centavos, "data": d.data.isoformat()}
+
+
+def _obter_despesa(pk) -> Despesa:
+    try:
+        return Despesa.objects.get(pk=pk)
+    except Despesa.DoesNotExist as erro:
+        raise ErroDominio("NAO_ENCONTRADO", "Despesa não encontrada.", status=404) from erro
+
+
+class DespesasView(APIView):
+    def get(self, request):
+        de, ate = _periodo(request)
+        return Response([despesa_para_dict(d) for d in Despesa.objects.filter(data__gte=de, data__lte=ate)])
+
+    def post(self, request):
+        entrada = DespesaSerializer(data=request.data)
+        entrada.is_valid(raise_exception=True)
+        return Response(despesa_para_dict(Despesa.objects.create(**entrada.validated_data)), status=201)
+
+
+class DespesaDetalheView(APIView):
+    def put(self, request, pk):
+        despesa = _obter_despesa(pk)
+        entrada = DespesaSerializer(data=request.data)
+        entrada.is_valid(raise_exception=True)
+        for campo, valor in entrada.validated_data.items():
+            setattr(despesa, campo, valor)
+        despesa.save()
+        return Response(despesa_para_dict(despesa))
+
+    def delete(self, request, pk):
+        _obter_despesa(pk).delete()
+        return Response(status=204)
+
+
+class CategoriasView(APIView):
+    def get(self, request):
+        return Response(sorted(set(Despesa.objects.values_list("categoria", flat=True))))
+
+
+class IndicadoresView(APIView):
+    def get(self, request):
+        de, ate = _periodo(request)
+        return Response(indicadores.calcular(de, ate))
+
+
+class LembretesView(APIView):
+    def get(self, request):
+        amanha = relogio.hoje() + timedelta(days=1)
+        inicio, fim = indicadores._limites(amanha, amanha)
+        sessoes = Agendamento.objects.select_related("cliente").filter(
+            status=StatusAgendamento.CONFIRMADO, inicio__gte=inicio, inicio__lt=fim
+        )
+        return Response({
+            "dia": amanha.isoformat(),
+            "lembretes": [
+                {"id": str(a.id), "cliente": a.cliente.nome, "servico_nome": a.servico_nome,
+                 "inicio": a.inicio.astimezone(relogio.fuso()).isoformat(),
+                 "whatsapp": whatsapp.link_para_cliente(a, whatsapp.mensagem_lembrete(a))}
+                for a in sessoes
+            ],
+        })
+
+
+class AnonimizacaoView(APIView):
+    def post(self, request, pk):
+        if request.data.get("confirmar") is not True:
+            raise ErroDominio("VALIDACAO", "Confirme a anonimização.", {"campos": {"confirmar": ["Obrigatório."]}}, status=422)
+        cliente = anonimizacao.anonimizar(pk)
+        return Response({"id": str(cliente.id), "nome": cliente.nome, "anonimizado_em": cliente.anonimizado_em.isoformat()})
+
+
+def _reais(centavos: int) -> str:
+    return f"{centavos // 100},{centavos % 100:02d}"
+
+
+class ExportacaoView(APIView):
+    """CSV com separador ";" e vírgula decimal: abre direto no Excel em português."""
+
+    def get(self, request, tipo):
+        de, ate = _periodo(request)
+        resposta = HttpResponse(content_type="text/csv; charset=utf-8")
+        resposta["Content-Disposition"] = f'attachment; filename="renove-{tipo}-{de}-a-{ate}.csv"'
+        resposta.write("\ufeff")  # BOM: o Excel reconhece o UTF-8 (acentos)
+        escrita = csv.writer(resposta, delimiter=";")
+        fuso = relogio.fuso()
+        if tipo == "vendas":
+            escrita.writerow(["data", "cliente", "descricao", "tabela_reais", "cobrado_reais", "motivo_desconto", "pagamento", "estornada"])
+            for v in Venda.objects.select_related("cliente").filter(vendida_em__gte=de, vendida_em__lte=ate).order_by("vendida_em"):
+                escrita.writerow([v.vendida_em.strftime("%d/%m/%Y"), v.cliente.nome, v.descricao, _reais(v.valor_tabela_centavos),
+                                  _reais(v.valor_cobrado_centavos), v.motivo_desconto, v.forma_pagamento, "sim" if v.estornada_em else "não"])
+        elif tipo == "despesas":
+            escrita.writerow(["data", "descricao", "categoria", "valor_reais"])
+            for d in Despesa.objects.filter(data__gte=de, data__lte=ate).order_by("data"):
+                escrita.writerow([d.data.strftime("%d/%m/%Y"), d.descricao, d.categoria, _reais(d.valor_centavos)])
+        elif tipo == "atendimentos":
+            inicio, fim = indicadores._limites(de, ate)
+            escrita.writerow(["data", "hora", "cliente", "servico", "situacao", "combo", "codigo"])
+            for a in Agendamento.objects.select_related("cliente").filter(inicio__gte=inicio, inicio__lt=fim).order_by("inicio"):
+                local = a.inicio.astimezone(fuso)
+                escrita.writerow([local.strftime("%d/%m/%Y"), local.strftime("%H:%M"), a.cliente.nome, a.servico_nome,
+                                  a.status, "sim" if a.combo_id else "não", a.codigo])
+        else:
+            raise ErroDominio("NAO_ENCONTRADO", "Exportação não encontrada.", status=404)
+        return resposta
