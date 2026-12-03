@@ -81,6 +81,11 @@ python manage.py carga_inicial --whatsapp "(34) 99999-0000" --email-avisos ana@e
 python manage.py criar_ana --email ana@exemplo.com
 Remove-Item Env:DATABASE_URL
 ```
+**Dados fictícios para testar (só homologação):** depois da carga, rode também
+`python manage.py dados_demo --sim-sao-dados-ficticios` (mesma `DATABASE_URL`). Ele cria 8 clientes fictícias, combos, vendas,
+atendimentos passados e futuros, 2 pedidos aguardando aprovação e despesas, e mostra o link da Minha área de uma delas.
+Ele se recusa a rodar se houver clientes reais no banco. **Não rode na produção da Ana.**
+
 O `migrate` já roda no build do Render, então **faça este passo depois do primeiro deploy** (ou rode `migrate` antes, igual). O `criar_ana` mostra a **senha temporária** e o **código de recuperação**: entregue à Ana por canal seguro e peça para ela trocar a senha no primeiro acesso.
 
 ### 4.4 Aplicação no Render
