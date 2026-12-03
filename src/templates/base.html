@@ -6,6 +6,7 @@
   <meta name="csrf-token" content="{{ csrf_token }}">
   <meta name="theme-color" content="{% block cor_tema %}#f4eee6{% endblock %}">
   <title>{% block titulo %}Renove{% endblock %}</title>
+  <link rel="preload" href="{% static 'fontes/fraunces-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{% static 'css/renove.css' %}">
 </head>
 <body>

@@ -330,3 +330,9 @@ def test_capa_sem_vaga_na_semana_nao_inventa_horario(client, servicos):
     html = client.get("/").content.decode()
     assert "Próximo horário livre" not in html and "Férias" not in html
     assert "Ver horários livres" in html
+
+
+def test_capa_mostra_horario_de_atendimento_e_prazo_de_cancelamento_da_configuracao(client, servicos):
+    html = client.get("/").content.decode()
+    assert "Seg a sáb: 08:00 às 20:00" in html and "Dom: fechado" in html
+    assert "até 24 h antes" in html

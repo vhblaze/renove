@@ -61,6 +61,32 @@
     $("dia-input").value = estado.dia;
     $("dia-anterior").disabled = estado.dia <= c.hoje;
     $("dia-seguinte").disabled = estado.dia >= c.ultimo_dia;
+    desenharFaixa();
+  }
+
+  const DIAS_CURTOS = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
+  const DIAS_NA_FAIXA = 14;
+
+  /* Faixa com os próximos dias: um toque troca o dia. A janela acompanha o dia escolhido. */
+  function desenharFaixa() {
+    const c = estado.catalogo;
+    const faixa = $("faixa-dias");
+    faixa.textContent = "";
+    let primeiro = c.hoje;
+    while (P.somarDias(primeiro, DIAS_NA_FAIXA - 1) < estado.dia) primeiro = P.somarDias(primeiro, 7);
+    for (let i = 0; i < DIAS_NA_FAIXA; i++) {
+      const dia = P.somarDias(primeiro, i);
+      if (dia > c.ultimo_dia) break;
+      const semana = dia === c.hoje ? "hoje" : DIAS_CURTOS[new Date(dia + "T12:00:00Z").getUTCDay()];
+      const botao = P.el("button", "dia-chip");
+      botao.type = "button";
+      botao.append(P.el("span", "", semana), P.el("strong", "", dia.slice(8, 10)));
+      botao.setAttribute("aria-label", (dia === c.hoje ? "Hoje, " : "") + P.diaLegivel(dia));
+      botao.setAttribute("aria-pressed", String(dia === estado.dia));
+      botao.addEventListener("click", function () { mudarDia(dia); });
+      faixa.append(botao);
+      if (dia === estado.dia) setTimeout(function () { botao.scrollIntoView({ block: "nearest", inline: "nearest" }); }, 0);
+    }
   }
 
   function mudarDia(novo) {

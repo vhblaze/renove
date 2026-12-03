@@ -1,60 +1,90 @@
 {% extends "publico/base_publico.html" %}
+{% load static %}
 {% block titulo %}Renove · Massoterapia{% endblock %}
+{% block classe_main %}largo{% endblock %}
 {% block conteudo %}
 <section class="capa">
-  <p class="sobretitulo">Renove · Massoterapia</p>
-  <h1>Um horário só seu, com a Ana Victoria.</h1>
-  <p>Veja os horários livres, peça o seu pelo celular e acompanhe a confirmação. Sem senha e sem ligação.</p>
-  {% if proximo %}
-  <div class="proximo-livre">
-    <p class="rotulo">Próximo horário livre</p>
-    <p class="quando">{{ proximo.quando }}</p>
-    <p class="qual"><strong>{{ proximo.servico }}</strong>, {{ proximo.duracao }}, {{ proximo.preco }}</p>
-    <div class="acoes">
-      <a class="botao grande" href="/agendar/?servico={{ proximo.servico_id }}&amp;data={{ proximo.data }}">Pedir este horário</a>
-      <a class="botao grande secundario" href="/agendar/">Ver todos os horários</a>
-    </div>
-  </div>
-  {% else %}
-  <a class="botao grande" href="/agendar/">Ver horários livres</a>
-  {% endif %}
-</section>
-
-<section aria-labelledby="titulo-servicos">
-  <h2 id="titulo-servicos">Serviços</h2>
-  {% for s in servicos %}
-  <article class="cartao servico">
+  <div class="capa-grade">
     <div>
-      <h3>{{ s.nome }}</h3>
-      <p class="suave">{{ s.duracao }}{% if not s.aceita_combo %} · não entra nos combos{% endif %}</p>
-      {% if s.proxima_vaga %}<p class="proxima-vaga">Próxima vaga: {{ s.proxima_vaga }}</p>{% endif %}
+      <p class="sobretitulo">Renove · Massoterapia</p>
+      <h1>Um horário só seu, com a Ana Victoria.</h1>
+      <p>Veja os horários livres, peça o seu pelo celular e acompanhe a confirmação. Sem senha e sem ligação.</p>
+      {% if proximo %}
+      <div class="proximo-livre">
+        <p class="rotulo">Próximo horário livre</p>
+        <p class="quando">{{ proximo.quando }}</p>
+        <p class="qual"><strong>{{ proximo.servico }}</strong>, {{ proximo.duracao }}, {{ proximo.preco }}</p>
+        <div class="acoes">
+          <a class="botao grande" href="/agendar/?servico={{ proximo.servico_id }}&amp;data={{ proximo.data }}">Pedir este horário</a>
+          <a class="botao grande secundario" href="/agendar/">Ver todos os horários</a>
+        </div>
+      </div>
+      {% else %}
+      <a class="botao grande" href="/agendar/">Ver horários livres</a>
+      {% endif %}
     </div>
-    <div class="servico-lado">
-      <strong class="preco">{{ s.preco }}</strong>
-      <a class="botao" href="/agendar/?servico={{ s.id }}{% if s.proxima_data %}&amp;data={{ s.proxima_data }}{% endif %}" aria-label="Agendar {{ s.nome }}">Agendar</a>
-    </div>
-  </article>
-  {% empty %}
-  <p class="cartao suave">Nenhum serviço disponível no momento. Fale com a Ana pelo WhatsApp.</p>
-  {% endfor %}
+    <figure class="foto">
+      <img src="{% static 'img/pedras-quentes-960.jpg' %}"
+           srcset="{% static 'img/pedras-quentes-960.jpg' %} 960w, {% static 'img/pedras-quentes-1280.jpg' %} 1280w"
+           sizes="(min-width: 860px) 480px, 100vw" width="960" height="608"
+           alt="Pessoa deitada de bruços em uma maca, com pedras quentes ao longo das costas.">
+      <figcaption>Pedras quentes, uma das técnicas da Massagem Relaxante. Imagem ilustrativa.</figcaption>
+    </figure>
+  </div>
+
+  <ul class="garantias">
+    <li>
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+      <span><strong>A Ana confirma cada pedido.</strong> Você recebe a resposta e acompanha tudo pelo link da sua área.</span>
+    </li>
+    <li>
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+      <span><strong>Imprevisto?</strong> Cancele pelo mesmo link até {{ cancelamento_horas }} h antes, sem custo.</span>
+    </li>
+    <li>
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 17.5h2"/></svg>
+      <span><strong>Sem cadastro.</strong> Só seu nome e o celular com WhatsApp.</span>
+    </li>
+  </ul>
 </section>
 
-{% if planos %}
-<section aria-labelledby="titulo-combos">
-  <h2 id="titulo-combos">Combos de sessões</h2>
-  <p class="suave">Pacotes para Massagem Relaxante e Drenagem Linfática (pode misturar). Compre direto com a Ana.</p>
-  <div class="grade-planos">
-    {% for p in planos %}
-    <article class="cartao plano">
-      <h3>{{ p.nome }}</h3>
-      <p class="preco">{{ p.preco }}</p>
-      <p>{{ p.sessoes }} sessões · válido por {{ p.validade_dias }} dias</p>
-      <p class="suave">Sai a {{ p.por_sessao }} por sessão</p>
+<div class="colunas">
+  <section aria-labelledby="titulo-servicos">
+    <h2 id="titulo-servicos">Serviços</h2>
+    {% for s in servicos %}
+    <article class="cartao servico">
+      <div>
+        <h3>{{ s.nome }}</h3>
+        <p class="suave">{{ s.duracao }}{% if not s.aceita_combo %} · não entra nos combos{% endif %}</p>
+        {% if s.proxima_vaga %}<p class="proxima-vaga">Próxima vaga: {{ s.proxima_vaga }}</p>{% endif %}
+      </div>
+      <div class="servico-lado">
+        <strong class="preco">{{ s.preco }}</strong>
+        <a class="botao" href="/agendar/?servico={{ s.id }}{% if s.proxima_data %}&amp;data={{ s.proxima_data }}{% endif %}" aria-label="Agendar {{ s.nome }}">Agendar</a>
+      </div>
     </article>
+    {% empty %}
+    <p class="cartao suave">Nenhum serviço disponível no momento. Fale com a Ana pelo WhatsApp.</p>
     {% endfor %}
+  </section>
+
+  <div>
+    {% if planos %}
+    <section aria-labelledby="titulo-combos">
+      <h2 id="titulo-combos">Combos de sessões</h2>
+      <p class="suave">Pacotes para Massagem Relaxante e Drenagem Linfática (pode misturar). Compre direto com a Ana.</p>
+      {% for p in planos %}
+      <article class="cartao plano">
+        <h3>{{ p.nome }}</h3>
+        <p class="preco">{{ p.preco }}</p>
+        <p>{{ p.sessoes }} sessões · válido por {{ p.validade_dias }} dias</p>
+        <p class="suave">Sai a {{ p.por_sessao }} por sessão</p>
+      </article>
+      {% endfor %}
+    </section>
+    {% endif %}
   </div>
-</section>
-{% endif %}
+</div>
 
 <section class="cartao" aria-labelledby="titulo-como">
   <h2 id="titulo-como">Como funciona</h2>
@@ -63,7 +93,22 @@
     <li><span><strong>Informe</strong> seu nome e celular (WhatsApp). Não precisa de senha.</span></li>
     <li><span><strong>Aguarde</strong> a confirmação da Ana. Você acompanha tudo pelo link da sua área.</span></li>
   </ol>
-  {% if whatsapp_ana %}<a class="botao secundario" href="{{ whatsapp_ana }}" target="_blank" rel="noopener">Falar com a Ana no WhatsApp</a>{% endif %}
+  <div class="acoes">
+    <a class="botao" href="/agendar/">Ver horários livres</a>
+    {% if whatsapp_ana %}<a class="botao secundario" href="{{ whatsapp_ana }}" target="_blank" rel="noopener">Falar com a Ana no WhatsApp</a>{% endif %}
+  </div>
 </section>
 
+<footer class="rodape-site">
+  <div>
+    <h2>Horário de atendimento</h2>
+    <ul>{% for linha in funcionamento %}<li>{{ linha }}</li>{% endfor %}</ul>
+  </div>
+  <div>
+    <h2>Contato</h2>
+    <p>Ana Victoria, massoterapeuta.</p>
+    {% if whatsapp_ana %}<p><a href="{{ whatsapp_ana }}" target="_blank" rel="noopener">Conversar pelo WhatsApp</a></p>{% endif %}
+  </div>
+  <p class="credito">Foto: <a href="https://commons.wikimedia.org/wiki/File:Massage_at_Witches_Falls_Cottages_(cropped).jpg" rel="noopener">Daniela, via Wikimedia Commons</a>, licença <a href="https://creativecommons.org/licenses/by/2.0" rel="noopener">CC BY 2.0</a>, recortada.</p>
+</footer>
 {% endblock %}

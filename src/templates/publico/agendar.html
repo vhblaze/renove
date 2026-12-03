@@ -3,7 +3,7 @@
 {% block titulo %}Agendar horário · Renove{% endblock %}
 {% block conteudo %}
 <ol class="trilha" aria-label="Etapas do pedido">
-  <li data-etapa="1" aria-current="step">1. Serviço e dia</li>
+  <li data-etapa="1" aria-current="step">1. Serviço</li>
   <li data-etapa="2">2. Horário</li>
   <li data-etapa="3">3. Seus dados</li>
 </ol>
@@ -20,11 +20,13 @@
     <div id="lista-servicos"><p class="suave">Carregando…</p></div>
   </fieldset>
 
+  <div class="faixa-dias" id="faixa-dias" role="group" aria-label="Próximos dias"></div>
+
   <div class="seletor-dia" role="group" aria-label="Dia">
     <button type="button" class="secundario seta" id="dia-anterior" aria-label="Dia anterior">◀</button>
     <div class="dia-atual">
       <strong id="dia-texto">—</strong>
-      <input type="date" id="dia-input" aria-label="Escolher outra data">
+      <input type="date" id="dia-input" aria-label="Escolher outra data no calendário">
     </div>
     <button type="button" class="secundario seta" id="dia-seguinte" aria-label="Próximo dia">▶</button>
   </div>
