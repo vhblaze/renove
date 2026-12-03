@@ -25,6 +25,7 @@ from configuracao.models import Configuracao
 from core import relogio
 from core.erros import ErroDominio
 from core.formatos import link_whatsapp
+from gestao.avisos import aviso_novo_pedido
 
 from .models import PedidoIdempotente
 
@@ -124,6 +125,7 @@ def criar_pedido(chave: str, dados: dict) -> dict:
     if localizada.criada:
         token = token_da_chave(chave)
         clientes.definir_token_area(localizada.cliente, token)
+    aviso_novo_pedido(agendamento)  # RF-18: e-mail para a Ana, só depois do COMMIT
     PedidoIdempotente.objects.create(
         chave_hash=chave_hash,
         impressao=impressao,

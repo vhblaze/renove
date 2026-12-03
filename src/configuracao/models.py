@@ -53,6 +53,10 @@ class Configuracao(models.Model):
     # Contato da Ana (botões wa.me e avisos de novo pedido — P-14)
     whatsapp_ana = models.CharField("WhatsApp da Ana (E.164)", max_length=14, blank=True)
     email_avisos = models.EmailField("E-mail para avisos de novos pedidos", blank=True)
+    # RF-20 (Could): lembrete automático por e-mail 24 h antes, para clientes com e-mail
+    lembrete_email_ativo = models.BooleanField("Lembrete automático por e-mail 24 h antes", default=False)
+    # RF-21 (Could): SHA-256 do token do feed .ics da agenda; vazio = feed desligado
+    feed_ics_hash = models.CharField(max_length=64, blank=True)
 
     atualizado_em = models.DateTimeField(auto_now=True)
 

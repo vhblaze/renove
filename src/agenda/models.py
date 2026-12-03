@@ -86,6 +86,7 @@ class Agendamento(models.Model):
     combo_id = models.UUIDField(null=True, blank=True)
 
     versao = models.PositiveIntegerField(default=1)  # controle otimista: sobe a cada mudança
+    lembrete_email_em = models.DateTimeField(null=True, blank=True)  # RF-20: lembrete enviado (uma vez só)
     criado_em = models.DateTimeField(auto_now_add=True)
     atualizado_em = models.DateTimeField(auto_now=True)
 
