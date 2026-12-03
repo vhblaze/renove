@@ -1,6 +1,13 @@
 /* Renove — sistema visual. Fonte da verdade: MASTER.md (raiz do repositório).
    Mobile first (360 px), texto >= 16 px, alvos de toque >= 44 px (RNF-03).
    Regra: nenhuma cor, raio, sombra ou duração solta fora deste bloco de tokens. */
+/* Fraunces (SIL Open Font License 1.1), hospedada aqui: nenhuma requisição a terceiros. Ver static/fontes/LEIAME.md. */
+@font-face {
+  font-family: "Fraunces"; font-style: normal; font-weight: 400 700; font-display: swap;
+  src: url("../fontes/fraunces-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212;
+}
+
 :root {
   /* Cor: basalto (texto e ação), argila (marca e seleção), linho (fundo). */
   --cor-fundo: #f4eee6;
@@ -26,8 +33,8 @@
   --cor-aviso-fundo: #fbf0d2;
   --cor-foco: #1a5fb4;
 
-  /* Tipografia: títulos em serifa do sistema, texto e números em sans do sistema. */
-  --fonte-titulo: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", "Noto Serif", Georgia, serif;
+  /* Tipografia: títulos em Fraunces (serifa do sistema como reserva), texto e números em sans do sistema. */
+  --fonte-titulo: "Fraunces", "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", "Noto Serif", Georgia, serif;
   --fonte-texto: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --fonte-codigo: ui-monospace, Menlo, Consolas, monospace;
   --texto-base: 1rem;
@@ -140,6 +147,7 @@ main > section { margin-bottom: var(--esp-6); }
 
 main { max-width: 760px; margin: 0 auto; padding: var(--esp-5) var(--esp-4) var(--esp-6); }
 main.estreito { max-width: 440px; }
+main.largo { max-width: 1080px; }
 
 .cartao {
   background: var(--cor-superficie);
@@ -364,6 +372,52 @@ button.horario[aria-pressed="true"] { background: var(--cor-destaque-forte); bor
   background: var(--cor-erro-fundo);
 }
 .confirmacao p { margin: 0 0 var(--esp-2); }
+
+/* ---- Capa: composição, foto, garantias e rodapé ------------------------------------------- */
+.capa-grade { display: grid; gap: var(--esp-5); }
+.foto { margin: 0; }
+.foto img {
+  display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; object-position: 35% 50%;
+  border-radius: var(--raio); background: var(--cor-superficie-funda);
+}
+.foto figcaption { margin-top: var(--esp-2); color: var(--cor-texto-suave); }
+.garantias { list-style: none; padding: 0; margin: var(--esp-5) 0 0; display: grid; gap: var(--esp-3); }
+.garantias li { display: grid; grid-template-columns: 1.5rem 1fr; gap: var(--esp-3); align-items: start; }
+.garantias svg { width: 1.5rem; height: 1.5rem; margin-top: 2px; fill: none; stroke: var(--cor-destaque-forte); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.colunas { display: grid; gap: var(--esp-6); }
+.colunas > section { margin-bottom: 0; }
+@media (min-width: 860px) {
+  .capa-grade { grid-template-columns: 1.05fr .95fr; gap: var(--esp-7); align-items: center; }
+  .foto img { aspect-ratio: 4 / 5; }
+  .colunas { grid-template-columns: 1.15fr .85fr; gap: var(--esp-7); align-items: start; }
+  .garantias { grid-template-columns: repeat(3, 1fr); gap: var(--esp-5); }
+}
+.rodape-site {
+  border-top: 1px solid var(--cor-borda); margin-top: var(--esp-7); padding-top: var(--esp-5);
+  display: grid; gap: var(--esp-5); color: var(--cor-texto-suave);
+}
+.rodape-site h2 { font-size: var(--texto-m); color: var(--cor-texto); margin-bottom: var(--esp-2); }
+.rodape-site ul { list-style: none; padding: 0; margin: 0; }
+.rodape-site p { margin: 0; }
+.rodape-site .credito { grid-column: 1 / -1; }
+@media (min-width: 560px) { .rodape-site { grid-template-columns: 1fr 1fr; } }
+
+/* Faixa de dias: os próximos dias a um toque, sem abrir o calendário. Rola dentro dela, nunca a página. */
+.faixa-dias {
+  display: flex; gap: var(--esp-2); overflow-x: auto; margin: var(--esp-5) calc(-1 * var(--esp-4)) 0;
+  padding: var(--esp-1) var(--esp-4) var(--esp-2); scroll-snap-type: x proximity; scrollbar-width: thin;
+}
+button.dia-chip {
+  flex: none; flex-direction: column; gap: 0; min-width: 64px; min-height: 64px; padding: var(--esp-1) var(--esp-3);
+  border-radius: var(--raio); background: var(--cor-superficie); color: var(--cor-texto);
+  border-color: var(--cor-borda-forte); font-weight: 400; line-height: 1.25; scroll-snap-align: start;
+}
+button.dia-chip strong { font-family: var(--fonte-titulo); font-size: var(--texto-g); font-weight: 600; font-variant-numeric: tabular-nums; }
+button.dia-chip:hover { background: var(--cor-destaque-fundo); border-color: var(--cor-destaque-forte); }
+button.dia-chip[aria-pressed="true"] { background: var(--cor-destaque-forte); border-color: var(--cor-destaque-forte); color: var(--cor-sobre-primaria); }
+/* Com a faixa, as setas ficam redundantes: sobram o dia por extenso e o campo para outra data. */
+.seletor-dia { margin-top: var(--esp-3); grid-template-columns: 1fr; }
+.seletor-dia .seta { display: none; }
 
 /* ---- Movimento ------------------------------------------------------------------------------
    Faixa 140–320 ms, uma curva só. Entrada: opacidade + 8 px. Nada de rolagem animada, quique

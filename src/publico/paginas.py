@@ -5,7 +5,7 @@ from django.views.decorators.csrf import ensure_csrf_cookie
 
 from agenda.disponibilidade import horarios_livres
 from catalogo.models import PlanoCombo, Servico
-from configuracao.models import Configuracao
+from configuracao.models import Configuracao, FuncionamentoPeriodo
 from core import relogio
 from core.formatos import formatar_hora, formatar_moeda
 
@@ -43,6 +43,28 @@ def _proxima_vaga(servico, hoje):
     return None
 
 
+DIAS_CURTOS = ("seg", "ter", "qua", "qui", "sex", "sáb", "dom")
+
+
+def _funcionamento_resumido() -> list[str]:
+    """['Seg a sáb: 08:00 às 20:00', 'Dom: fechado'] a partir da configuração (dias seguidos iguais ficam juntos)."""
+    por_dia = {d: [] for d in range(7)}
+    for periodo in FuncionamentoPeriodo.objects.all():
+        por_dia[periodo.dia_semana].append(f"{formatar_hora(periodo.inicio)} às {formatar_hora(periodo.fim)}")
+    grupos = []  # [primeiro_dia, ultimo_dia, texto]
+    for dia in range(7):
+        texto = " e ".join(por_dia[dia]) or "fechado"
+        if grupos and grupos[-1][2] == texto:
+            grupos[-1][1] = dia
+        else:
+            grupos.append([dia, dia, texto])
+    linhas = []
+    for primeiro, ultimo, texto in grupos:
+        dias = DIAS_CURTOS[primeiro] if primeiro == ultimo else f"{DIAS_CURTOS[primeiro]} a {DIAS_CURTOS[ultimo]}"
+        linhas.append(f"{dias.capitalize()}: {texto}")
+    return linhas
+
+
 def inicio(request):  # T01
     cfg = Configuracao.obter()
     hoje = relogio.hoje()
@@ -66,7 +88,8 @@ def inicio(request):  # T01
     return render(
         request,
         "publico/inicio.html",
-        {"servicos": servicos, "planos": planos, "proximo": proximo, "whatsapp_ana": link_whatsapp_ana(cfg)},
+        {"servicos": servicos, "planos": planos, "proximo": proximo, "whatsapp_ana": link_whatsapp_ana(cfg),
+         "funcionamento": _funcionamento_resumido(), "cancelamento_horas": cfg.cancelamento_sem_prejuizo_horas},
     )
 
 

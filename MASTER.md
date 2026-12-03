@@ -10,15 +10,17 @@ fora do bloco de tokens.
 ## Teses
 
 **Tese visual.** Fundo de linho claro com texto e botões em basalto (quase preto, quente) e a argila como única cor
-de marca, usada só em marca, seleção e links; títulos e horários em serifa do sistema (pessoal, de quem atende pelo
+de marca, usada só em marca, seleção e links; títulos e horários em Fraunces, serifa de traço macio (pessoal, de quem atende pelo
 nome), texto e números tabulares em sans do sistema; espaço generoso sobre base de 4 px; componentes planos com
 borda fina, e horários em forma de seixo (botões totalmente arredondados).
 
 - `First screen:` a capa mostra o próximo horário livre real da agenda da Ana ("Hoje às 18:30") com o botão para
   pedir aquele horário. Só este sistema sabe essa informação.
-- Face dos títulos: pilha de serifas do sistema (Iowan Old Style, Palatino, Noto Serif, Georgia). Motivo: custo
-  zero e nenhuma requisição a terceiros (o projeto não carrega nada de fora). Uma fonte própria fica como decisão
-  da Ana junto com a Q-12.
+- Face dos títulos: Fraunces (licença OFL), hospedada em `src/static/fontes/` para o título sair igual em todo
+  aparelho, sem requisição a terceiros. Reserva: serifas do sistema (Iowan Old Style, Palatino, Noto Serif, Georgia).
+- Foto: uma só, na capa, de pedras quentes (técnica real da Massagem Relaxante), marcada como ilustrativa e com
+  crédito no rodapé. Sem rostos e sem fotos de salas, para não passar por retrato da Ana ou do espaço dela.
+  Origens e licenças em `src/static/fontes/LEIAME.md`. Trocar pelas fotos da Ana quando ela enviar.
 
 **Tese de interação.** Transições calmas de 140 a 320 ms numa curva só (`cubic-bezier(.2, 0, 0, 1)`); no hover muda
 apenas o tom do fundo e da borda, sem escala; no toque o botão encolhe para 0,97; a rolagem não anima nada;
@@ -29,7 +31,8 @@ proibidos: quique, paralaxe, revelação ao rolar, escala no hover e qualquer la
   estado SOLICITADO. Com movimento reduzido: ponto parado.
 - `Allowed patterns:` fundo de linho quente (o lençol da maca); horários em forma de seixo (as pedras quentes da
   Massagem Relaxante); símbolo de três pedras empilhadas; laço do ponto de "aguardando" e do anel do contador
-  (espera real, R-01); títulos em serifa; ponto mediano "·" entre duração e preço (padrão anterior do projeto).
+  (espera real, R-01); títulos em serifa; uma foto ilustrativa na capa; três garantias em lista com ícone (regras reais do sistema);
+  ponto mediano "·" entre duração e preço (padrão anterior do projeto).
 
 ## Cor
 
@@ -64,7 +67,7 @@ erro 7,5:1; ok 6,3:1; aviso 7,3:1; borda de campo 4,2:1 no cartão e 3,7:1 no fu
 
 | Token | Valor |
 |---|---|
-| `--fonte-titulo` | `"Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", "Noto Serif", Georgia, serif` |
+| `--fonte-titulo` | `"Fraunces", "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", "Noto Serif", Georgia, serif` |
 | `--fonte-texto` | `system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif` |
 | `--fonte-codigo` | `ui-monospace, Menlo, Consolas, monospace` |
 | `--texto-base` | 1rem (16 px): menor tamanho permitido (RNF-03) |
