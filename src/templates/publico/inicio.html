@@ -56,7 +56,7 @@
       <div>
         <h3>{{ s.nome }}</h3>
         <p class="suave">{{ s.duracao }}{% if not s.aceita_combo %} · não entra nos combos{% endif %}</p>
-        {% if s.proxima_vaga %}<p class="proxima-vaga">Próxima vaga: {{ s.proxima_vaga }}</p>{% endif %}
+        {% if s.proxima_vaga and s.proxima_vaga != proximo.quando %}<p class="proxima-vaga">Próxima vaga: {{ s.proxima_vaga }}</p>{% endif %}
       </div>
       <div class="servico-lado">
         <strong class="preco">{{ s.preco }}</strong>

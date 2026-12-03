@@ -134,6 +134,20 @@ main > section { margin-bottom: var(--esp-6); }
 }
 /* O painel da Ana usa o topo escuro: quem trabalha sabe de relance que está "do lado de dentro". */
 .topo.painel { background: var(--cor-primaria); color: var(--cor-sobre-primaria); border-bottom-color: var(--cor-primaria-escura); }
+/* Painel no celular: uma linha só. Some o nome (fica o símbolo) e o menu rola dentro dele, nunca a página. */
+@media (max-width: 719px) {
+  .topo.painel { flex-wrap: nowrap; gap: var(--esp-2); padding-right: 0; }
+  .topo.painel .marca { margin-right: 0; flex: none; }
+  .topo.painel .marca-nome { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .topo.painel nav {
+    flex: 1; min-width: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 4px var(--esp-4) 4px 0;
+    mask-image: linear-gradient(to right, black calc(100% - 28px), transparent);
+  }
+  .topo.painel nav::-webkit-scrollbar { display: none; }
+  .topo.painel nav { gap: 0; }
+  .topo.painel nav a, .topo.painel button.link { flex: none; padding: 0 var(--esp-2); }
+  .topo.painel nav a[aria-current="page"] { padding: 0 var(--esp-3); }
+}
 /* No topo escuro o anel de foco azul não chega a 3:1: usa o tom claro (14,5:1). */
 .topo.painel :focus-visible { outline-color: var(--cor-sobre-primaria); }
 .topo.painel .marca-simbolo { color: var(--cor-destaque-fundo); }
@@ -416,6 +430,11 @@ button.dia-chip strong { font-family: var(--fonte-titulo); font-size: var(--text
 button.dia-chip:hover { background: var(--cor-destaque-fundo); border-color: var(--cor-destaque-forte); }
 button.dia-chip[aria-pressed="true"] { background: var(--cor-destaque-forte); border-color: var(--cor-destaque-forte); color: var(--cor-sobre-primaria); }
 /* Com a faixa, as setas ficam redundantes: sobram o dia por extenso e o campo para outra data. */
+/* Dia com vaga: ponto sob o número. Dia sem vaga: borda tracejada e texto suave (e o rótulo lido diz "sem horários"). */
+button.dia-chip::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: transparent; }
+button.dia-chip.com-vaga::after { background: currentColor; }
+button.dia-chip.sem-vaga:not([aria-pressed="true"]) { border-style: dashed; color: var(--cor-texto-suave); background: transparent; }
+.vazio button { margin-top: var(--esp-3); }
 .seletor-dia { margin-top: var(--esp-3); grid-template-columns: 1fr; }
 .seletor-dia .seta { display: none; }
 
@@ -426,9 +445,6 @@ button.dia-chip[aria-pressed="true"] { background: var(--cor-destaque-forte); bo
 #passo-horario, #passo-dados, #passo-enviado, #conteudo-area, form.cartao, .confirmacao, .recusa, .cancelamento {
   animation: surgir var(--t-lento) var(--curva) backwards;
 }
-@view-transition { navigation: auto; }
-::view-transition-old(root) { animation-duration: var(--t-rapido); }
-::view-transition-new(root) { animation-duration: var(--t-medio); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -439,5 +455,4 @@ button.dia-chip[aria-pressed="true"] { background: var(--cor-destaque-forte); bo
     scroll-behavior: auto !important;
   }
   button:active, .botao:active { transform: none; }
-  @view-transition { navigation: none; }
 }

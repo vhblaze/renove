@@ -336,3 +336,21 @@ def test_capa_mostra_horario_de_atendimento_e_prazo_de_cancelamento_da_configura
     html = client.get("/").content.decode()
     assert "Seg a sáb: 08:00 às 20:00" in html and "Dom: fechado" in html
     assert "até 24 h antes" in html
+
+
+def test_dias_com_vaga_conta_janelas_por_dia_sem_dados_de_clientes(api, servicos, cliente):
+    """Seg 02/11 10:00: hoje ainda tem horários; domingo 08/11 é fechado; um dia bloqueado inteiro fica com zero."""
+    Bloqueio.objects.create(inicio=quando(1, "00:00"), fim=quando(2, "00:00"), motivo="Curso")
+    reservar(cliente=cliente, servico=servicos["drenagem"], inicio=quando(2, "09:00"), origem=Origem.PAINEL)
+    r = api.get(f"/api/publico/disponibilidade/dias?servico={servicos['drenagem'].id}&de=2026-11-02")
+    assert r.status_code == 200
+    dias = {d["data"]: d["livres"] for d in r.json()}
+    assert len(dias) == 14 and dias["2026-11-02"] > 0
+    assert dias["2026-11-03"] == 0 and dias["2026-11-08"] == 0
+    assert 0 < dias["2026-11-04"] < dias["2026-11-05"]  # o agendamento das 09:00 tira horários da quarta
+    assert set(r.json()[0]) == {"data", "livres"} and "Curso" not in r.content.decode()
+
+
+def test_dias_com_vaga_valida_parametros(api, servicos):
+    assert api.get("/api/publico/disponibilidade/dias?servico=nao-e-uuid&de=2026-11-02").status_code in (400, 404, 422)
+    assert api.get(f"/api/publico/disponibilidade/dias?servico={servicos['drenagem'].id}&de=ontem").status_code in (400, 422)

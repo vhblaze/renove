@@ -62,6 +62,24 @@ class DisponibilidadePublicaView(APIView):
         return Response(_janelas(horarios_livres(servico, data, para_site=True)))
 
 
+class DiasComVagaPublicaView(APIView):
+    """GET /api/publico/disponibilidade/dias?servico=<uuid>&de=AAAA-MM-DD: quantos horários livres há em cada um
+    dos 14 dias a partir de `de`. Serve para a faixa de dias do site mostrar onde há vaga antes do toque.
+
+    Pública como a de cima: devolve só {data, livres}, pelas mesmas regras do site (RN-05, RN-25).
+    """
+
+    permission_classes = [AllowAny]
+    authentication_classes: list = []
+    DIAS = 14
+
+    def get(self, request):
+        servico = _parse_servico(request.query_params.get("servico"))
+        de = _parse_data(request.query_params.get("de"), "de")
+        dias = [de + timedelta(days=i) for i in range(self.DIAS)]
+        return Response([{"data": d.isoformat(), "livres": len(horarios_livres(servico, d, para_site=True))} for d in dias])
+
+
 class HorariosLivresPainelView(APIView):
     """GET /api/agenda/horarios-livres: para a Ana agendar direto (UC08), sem antecedência nem horizonte (RN-10)."""
 

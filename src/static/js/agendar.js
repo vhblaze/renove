@@ -10,6 +10,8 @@
     dia: null,       // "AAAA-MM-DD"
     horario: null,   // { inicio, fim }
     chave: null,     // Idempotency-Key do formulário aberto
+    vagas: {},       // "servico|AAAA-MM-DD" -> quantidade de horários livres (faixa de dias)
+    faixaDe: null,   // primeiro dia mostrado na faixa
   };
 
   const RELAXANTE = /relaxante/i; // D-09: só a Relaxante tem preferência de técnica
@@ -74,6 +76,7 @@
     faixa.textContent = "";
     let primeiro = c.hoje;
     while (P.somarDias(primeiro, DIAS_NA_FAIXA - 1) < estado.dia) primeiro = P.somarDias(primeiro, 7);
+    estado.faixaDe = primeiro;
     for (let i = 0; i < DIAS_NA_FAIXA; i++) {
       const dia = P.somarDias(primeiro, i);
       if (dia > c.ultimo_dia) break;
@@ -81,11 +84,54 @@
       const botao = P.el("button", "dia-chip");
       botao.type = "button";
       botao.append(P.el("span", "", semana), P.el("strong", "", dia.slice(8, 10)));
-      botao.setAttribute("aria-label", (dia === c.hoje ? "Hoje, " : "") + P.diaLegivel(dia));
+      botao.dataset.dia = dia;
+      botao.dataset.rotulo = (dia === c.hoje ? "Hoje, " : "") + P.diaLegivel(dia);
+      botao.setAttribute("aria-label", botao.dataset.rotulo);
       botao.setAttribute("aria-pressed", String(dia === estado.dia));
       botao.addEventListener("click", function () { mudarDia(dia); });
       faixa.append(botao);
       if (dia === estado.dia) setTimeout(function () { botao.scrollIntoView({ block: "nearest", inline: "nearest" }); }, 0);
+    }
+  }
+
+  /* Marca na faixa os dias com e sem horário (texto no rótulo + forma, não só cor). */
+  function pintarVagas() {
+    if (!estado.servico) return;
+    document.querySelectorAll("#faixa-dias .dia-chip").forEach(function (botao) {
+      const n = estado.vagas[estado.servico.id + "|" + botao.dataset.dia];
+      if (n === undefined) return;
+      botao.classList.toggle("sem-vaga", n === 0);
+      botao.classList.toggle("com-vaga", n > 0);
+      botao.setAttribute("aria-label", botao.dataset.rotulo + (n === 0 ? ", sem horários livres" : ", " + n + (n === 1 ? " horário livre" : " horários livres")));
+    });
+  }
+
+  async function carregarVagas() {
+    if (!estado.servico || !estado.faixaDe) return;
+    const servico = estado.servico.id, de = estado.faixaDe;
+    if (estado.vagas[servico + "|" + de] === undefined) {
+      try {
+        const dias = await Renove.api("GET", "/api/publico/disponibilidade/dias?servico=" + encodeURIComponent(servico) + "&de=" + de);
+        dias.forEach(function (d) { estado.vagas[servico + "|" + d.data] = d.livres; });
+      } catch (erro) { return; } // sem a contagem a faixa continua funcionando, só não mostra as marcas
+    }
+    pintarVagas();
+    oferecerProximoDia();
+  }
+
+  /* Dia sem horário: em vez de "tente o próximo", um botão que leva ao próximo dia que tem vaga. */
+  function oferecerProximoDia() {
+    const vazio = document.querySelector("#horarios .vazio");
+    if (!vazio || !estado.servico || vazio.querySelector("button")) return;
+    for (let i = 1; i <= DIAS_NA_FAIXA; i++) {
+      const dia = P.somarDias(estado.dia, i);
+      if (estado.vagas[estado.servico.id + "|" + dia] > 0) {
+        const botao = P.el("button", "secundario", "Ir para " + P.diaLegivel(dia).toLowerCase());
+        botao.type = "button";
+        botao.addEventListener("click", function () { mudarDia(dia); });
+        vazio.append(document.createElement("br"), botao);
+        return;
+      }
     }
   }
 
@@ -123,9 +169,11 @@
     if (pedidoDoDia !== estado.dia + estado.servico.id) return; // a cliente já trocou de dia/serviço
     area.textContent = "";
     if (!janelas.length) {
-      area.append(P.el("p", "vazio", "Nenhum horário livre neste dia. Tente o próximo dia."));
+      area.append(P.el("p", "vazio", "Nenhum horário livre neste dia."));
+      carregarVagas();
       return;
     }
+    carregarVagas();
     const grupos = {};
     janelas.forEach(function (j) {
       const nome = grupoDoHorario(P.hora(j.inicio));
