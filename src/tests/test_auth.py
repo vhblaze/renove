@@ -201,3 +201,44 @@ def test_recuperacao_tira_do_bloqueio_de_login(api, ana):
 
 def test_ana_sem_codigo_gerado_nao_recupera(api, ana):
     assert recuperar(api, ana.email, "").status_code in (401, 422)
+
+
+# ---- definir_senha_ana (hospedagem sem terminal) ---------------------------------------------------------------
+
+
+@pytest.mark.django_db
+def test_definir_senha_ana_cria_a_conta_e_permite_login_sem_mostrar_a_senha(monkeypatch, capsys):
+    from django.contrib.auth import get_user_model
+    from django.core.management import call_command
+    from rest_framework.test import APIClient
+
+    monkeypatch.setenv("ANA_EMAIL", "Ana@Exemplo.com")
+    monkeypatch.setenv("ANA_SENHA", "pedra-quente-2026")
+    call_command("definir_senha_ana")
+    saida = capsys.readouterr().out
+    assert "pedra-quente-2026" not in saida and "Código de recuperação" in saida
+
+    usuario = get_user_model().objects.get(email="ana@exemplo.com")
+    assert usuario.check_password("pedra-quente-2026") and not usuario.deve_trocar_senha
+    r = APIClient().post("/api/auth/login", {"email": "ana@exemplo.com", "senha": "pedra-quente-2026"}, format="json")
+    assert r.status_code == 200
+
+    call_command("definir_senha_ana")  # repetir no próximo deploy não muda nada
+    assert "Nada a fazer" in capsys.readouterr().out
+
+
+@pytest.mark.django_db
+def test_definir_senha_ana_redefine_conta_existente_e_recusa_senha_fraca(monkeypatch, ana):
+    from django.core.management import call_command
+    from django.core.management.base import CommandError
+
+    monkeypatch.setenv("ANA_EMAIL", ana.email)
+    monkeypatch.setenv("ANA_SENHA", "xq7")
+    with pytest.raises(CommandError) as erro:
+        call_command("definir_senha_ana")
+    assert "xq7" not in str(erro.value)
+
+    monkeypatch.setenv("ANA_SENHA", "outra-senha-bem-longa-77")
+    call_command("definir_senha_ana")
+    ana.refresh_from_db()
+    assert ana.check_password("outra-senha-bem-longa-77")

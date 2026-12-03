@@ -26,7 +26,9 @@ services:
       - key: DADOS_DEMO
         value: "1" # homologação: carrega dados FICTÍCIOS. Em produção com a Ana, troque para "0"
       - key: ANA_EMAIL
-        sync: false # e-mail de login da Ana; a senha temporária sai no log do build
+        sync: false # e-mail de login da Ana
+      - key: ANA_SENHA
+        sync: false # senha da Ana (mín. 10 caracteres). Sem ela, uma senha temporária sai no log do build
       - key: CONFIAR_PROXY_HTTPS
         value: "1" # CONFIRMAR com /api/interno/ip (requisicao_segura deve ser true)
       - key: CONFIAR_X_FORWARDED_FOR

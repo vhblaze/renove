@@ -86,7 +86,7 @@ Remove-Item Env:DATABASE_URL
 atendimentos passados e futuros, 2 pedidos aguardando aprovação e despesas, e mostra o link da Minha área de uma delas.
 Ele se recusa a rodar se houver clientes reais no banco. **Não rode na produção da Ana.**
 
-> **Atalho (recomendado):** o build do Render executa `src/preparar_banco.sh`, que roda `migrate` e `carga_inicial` sozinho. Com `DADOS_DEMO=1` ele também carrega os dados fictícios, e com `ANA_EMAIL` definido cria a conta da Ana (senha temporária e código de recuperação aparecem uma vez no log do build). Os comandos manuais abaixo só são necessários para informar WhatsApp e e-mail de avisos, que também podem ser preenchidos depois na tela Configuração.
+> **Atalho (recomendado):** o build do Render executa `src/preparar_banco.sh`, que roda `migrate` e `carga_inicial` sozinho. Com `DADOS_DEMO=1` ele também carrega os dados fictícios, e com `ANA_EMAIL` definido cria a conta da Ana (senha temporária e código de recuperação aparecem uma vez no log do build). Com `ANA_EMAIL` **e** `ANA_SENHA`, a senha passa a ser a de `ANA_SENHA` (mínimo de 10 caracteres), inclusive se a conta já existir: é o jeito de redefinir a senha sem terminal. Depois do primeiro acesso, apague `ANA_SENHA` do painel. Os comandos manuais abaixo só são necessários para informar WhatsApp e e-mail de avisos, que também podem ser preenchidos depois na tela Configuração.
 
 O `migrate` já roda no build do Render, então **faça este passo depois do primeiro deploy** (ou rode `migrate` antes, igual). O `criar_ana` mostra a **senha temporária** e o **código de recuperação**: entregue à Ana por canal seguro e peça para ela trocar a senha no primeiro acesso.
 
