@@ -42,3 +42,7 @@ Thumbs.db
 .pytest_cache/
 .ruff_cache/
 staticfiles/
+
+# Relatório de cobertura (pytest-cov)
+.coverage
+htmlcov/
