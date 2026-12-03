@@ -6,23 +6,26 @@
     GET  /api/lembretes                    RF-19: sessões CONFIRMADAS de amanhã com o link wa.me pronto
     POST /api/clientes/{id}/anonimizacao   RF-31 {"confirmar": true}
     GET  /api/exportacoes/{vendas|despesas|atendimentos}.csv?de=&ate=   RF-32 (Could)
+    POST/DELETE /api/configuracao/feed-ics  RF-21: gera (ou desliga) o link secreto do feed .ics
+    GET  /agenda/{token}.ics               o feed em si (fora de /api: é lido pelo Google Agenda, sem sessão)
 """
 
 import csv
 from datetime import timedelta
 
-from django.http import HttpResponse
+from django.http import Http404, HttpResponse
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from agenda.models import Agendamento, StatusAgendamento
 from agenda.views import _parse_data
 from combos.models import Venda
+from configuracao.models import Configuracao
 from core import relogio
 from core.erros import ErroDominio
 from painel import whatsapp
 
-from . import anonimizacao, indicadores
+from . import anonimizacao, ics, indicadores
 from .models import Despesa
 from .serializers import DespesaSerializer
 
@@ -145,3 +148,25 @@ class ExportacaoView(APIView):
         else:
             raise ErroDominio("NAO_ENCONTRADO", "Exportação não encontrada.", status=404)
         return resposta
+
+
+class FeedIcsView(APIView):
+    def get(self, request):
+        return Response({"ativo": bool(Configuracao.obter().feed_ics_hash)})
+
+    def post(self, request):
+        token = ics.novo_token()
+        return Response({"ativo": True, "url": request.build_absolute_uri(f"/agenda/{token}.ics")})
+
+    def delete(self, request):
+        ics.desligar()
+        return Response({"ativo": False})
+
+
+def feed_ics(request, token):
+    """Público por URL secreta. Token errado ⇒ 404 sem detalhes."""
+    if not ics.token_valido(token):
+        raise Http404
+    resposta = HttpResponse(ics.gerar(), content_type="text/calendar; charset=utf-8")
+    resposta["Cache-Control"] = "no-store"
+    return resposta

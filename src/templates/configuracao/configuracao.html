@@ -35,6 +35,18 @@
   <div id="msg-planos" class="msg" role="alert" aria-live="polite"></div>
   <button type="button" class="secundario" id="novo-plano">+ Novo plano</button>
 </section>
+
+<section class="cartao" aria-labelledby="t-feed">
+  <h2 id="t-feed">Ver a agenda no Google Agenda</h2>
+  <p class="suave">Gera um endereço secreto que o Google Agenda assina ("Outras agendas" → "+" → "Do URL"). É só leitura: as mudanças continuam sendo feitas aqui. O endereço mostra nomes de clientes: não compartilhe. Gerar outro desliga o anterior.</p>
+  <div id="feed-situacao" class="suave"></div>
+  <div id="feed-link" class="link-area" hidden></div>
+  <div class="acoes">
+    <button type="button" id="feed-gerar">Gerar endereço</button>
+    <button type="button" class="secundario" id="feed-desligar" hidden>Desligar</button>
+  </div>
+  <div id="msg-feed" class="msg" role="alert"></div>
+</section>
 {% endblock %}
 {% block scripts_painel %}
 <script src="{% static 'js/configuracao.js' %}"></script>

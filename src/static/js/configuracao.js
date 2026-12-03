@@ -113,6 +113,13 @@
     email.value = cfg.email_avisos || "";
     entradasParam.email_avisos = email;
     blocoParam.append(campo("E-mail para avisos de novos pedidos", email));
+    // RF-20 (Could): lembrete automático por e-mail 24 h antes, para clientes com e-mail.
+    const lembrete = el("input", { type: "checkbox", id: "lembrete-email" });
+    lembrete.checked = !!cfg.lembrete_email_ativo;
+    entradasParam.lembrete_email_ativo = lembrete;
+    const rotulo = el("label", { class: "inline", for: "lembrete-email" });
+    rotulo.append(lembrete, "Mandar lembrete por e-mail 24 h antes (para clientes com e-mail)");
+    blocoParam.append(rotulo);
     blocoParam.append(el("p", { class: "suave", texto: "Fuso horário: " + cfg.fuso_horario + " (definido na implantação)." }));
   }
 
@@ -126,10 +133,33 @@
     PARAMETROS.forEach(function ([nome]) { corpo[nome] = parseInt(entradasParam[nome].value, 10); });
     corpo.whatsapp_ana = entradasParam.whatsapp_ana.value.trim();
     corpo.email_avisos = entradasParam.email_avisos.value.trim();
+    corpo.lembrete_email_ativo = entradasParam.lembrete_email_ativo.checked;
     executar(e.currentTarget, document.getElementById("msg-parametros"), function () {
       return Renove.api("PUT", "/api/configuracao", corpo);
     }, "Regras e contato salvos.");
   });
+
+  /* ---------- Feed .ics para o Google Agenda (RF-21) ---------- */
+  const feedSituacao = document.getElementById("feed-situacao");
+  const feedLink = document.getElementById("feed-link");
+  const feedDesligar = document.getElementById("feed-desligar");
+  const msgFeed = document.getElementById("msg-feed");
+  function mostrarFeed(r) {
+    feedSituacao.textContent = r.ativo ? "✔ Endereço ativo." : "Desligado.";
+    feedDesligar.hidden = !r.ativo;
+    feedLink.hidden = !r.url;
+    feedLink.textContent = r.url || "";
+    document.getElementById("feed-gerar").textContent = r.ativo ? "Gerar novo endereço" : "Gerar endereço";
+  }
+  document.getElementById("feed-gerar").addEventListener("click", async function () {
+    Renove.limpar(msgFeed);
+    try { mostrarFeed(await Renove.api("POST", "/api/configuracao/feed-ics")); Renove.mostrar(msgFeed, "ok", "Copie o endereço acima e cole no Google Agenda."); }
+    catch (erro) { Renove.mostrar(msgFeed, "erro", Renove.linhasDoErro(erro)); }
+  });
+  feedDesligar.addEventListener("click", async function () {
+    try { mostrarFeed(await Renove.api("DELETE", "/api/configuracao/feed-ics")); } catch (erro) { Renove.mostrar(msgFeed, "erro", Renove.linhasDoErro(erro)); }
+  });
+  Renove.api("GET", "/api/configuracao/feed-ics").then(mostrarFeed).catch(function () {});
 
   /* ---------- Serviços e planos (mesmo desenho) ---------- */
   function montarLista(config) {
