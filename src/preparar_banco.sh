@@ -13,8 +13,11 @@ if [ "${DADOS_DEMO:-0}" = "1" ]; then
   python manage.py dados_demo --sim-sao-dados-ficticios || echo "dados_demo: não carregado (veja a mensagem acima)."
 fi
 
-# Conta da Ana: defina ANA_EMAIL para criar no primeiro deploy. A senha temporária e o código de recuperação
-# aparecem UMA vez no log deste build (só quem administra o Render vê); a troca de senha é obrigatória no 1º acesso.
-if [ -n "${ANA_EMAIL:-}" ]; then
+# Conta da Ana. Duas formas:
+#  - ANA_EMAIL + ANA_SENHA: cria a conta (se faltar) e define essa senha. A senha fica só no painel da hospedagem.
+#  - só ANA_EMAIL: cria a conta com senha temporária aleatória, mostrada UMA vez no log deste build.
+if [ -n "${ANA_EMAIL:-}" ] && [ -n "${ANA_SENHA:-}" ]; then
+  python manage.py definir_senha_ana
+elif [ -n "${ANA_EMAIL:-}" ]; then
   python manage.py criar_ana --email "$ANA_EMAIL" || echo "criar_ana: conta não criada (provavelmente já existe)."
 fi
