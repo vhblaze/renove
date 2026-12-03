@@ -2,5 +2,5 @@
 pytest>=8.3,<10
 pytest-django>=4.9,<5
 # Fixado na série 0.17: uma versão nova do ruff pode ligar regras novas e quebrar o CI sem ninguém ter mudado nada.
-ruff>=0.17,<0.18
+ruff>=0.17.6,<0.18
 pytest-cov>=6,<8
