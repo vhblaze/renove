@@ -112,6 +112,19 @@ main > section { margin-bottom: var(--esp-6); }
 .topo nav a:hover, .topo button.link:hover { background: var(--cor-superficie-funda); }
 .topo nav a:active, .topo button.link:active { background: var(--cor-borda); }
 .topo nav a[aria-current="page"] { border-color: currentColor; font-weight: 600; }
+/* Entrada da Ana no topo do site: cápsula com contorno e ícone, discreta ao lado do convite para agendar. */
+.topo nav a.acesso {
+  gap: var(--esp-2); border-color: var(--cor-borda-forte); background: var(--cor-superficie);
+  min-width: var(--toque); justify-content: center; font-weight: 600;
+}
+.topo nav a.acesso:hover { background: var(--cor-destaque-fundo); border-color: var(--cor-destaque-forte); color: var(--cor-destaque-forte); }
+.topo nav a.acesso:active { background: var(--cor-superficie-funda); }
+.acesso svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+.acesso-texto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (min-width: 480px) {
+  .topo nav a.acesso { padding: 0 var(--esp-4) 0 var(--esp-3); }
+  .acesso-texto { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+}
 /* O painel da Ana usa o topo escuro: quem trabalha sabe de relance que está "do lado de dentro". */
 .topo.painel { background: var(--cor-primaria); color: var(--cor-sobre-primaria); border-bottom-color: var(--cor-primaria-escura); }
 /* No topo escuro o anel de foco azul não chega a 3:1: usa o tom claro (14,5:1). */
