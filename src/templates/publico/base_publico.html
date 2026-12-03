@@ -2,9 +2,9 @@
 {% load static %}
 {% block topo %}
 <header class="topo">
-  <a class="marca" href="/">Renove</a>
+  <a class="marca" href="/">{% include "partes/marca.html" %}Renove</a>
   <nav aria-label="Menu">
-    <a href="/agendar/">Agendar horário</a>
+    <a href="/agendar/"{% if request.path == "/agendar/" %} aria-current="page"{% endif %}>Agendar horário</a>
   </nav>
 </header>
 {% endblock %}

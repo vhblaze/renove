@@ -9,7 +9,7 @@ from datetime import timedelta
 import pytest
 from rest_framework.test import APIClient
 
-from agenda.models import Agendamento, Origem, StatusAgendamento
+from agenda.models import Agendamento, Bloqueio, Origem, StatusAgendamento
 from agenda.servicos import reservar
 from catalogo.models import Servico
 from clientes import servicos as clientes
@@ -316,3 +316,17 @@ def test_token_da_pagina_e_da_api_some_dos_logs(mariana):
     token = mariana["token"]
     assert token not in mascarar(f'"GET /area/{token}/ HTTP/1.1" 200')
     assert token not in mascarar(f'"POST /api/publico/area/{token}/agendamentos/X/cancelamento" 409')
+
+
+def test_capa_mostra_o_proximo_horario_livre_real(client, servicos):
+    """Agora é seg 02/11 10:00; com 3 h de antecedência (RN-05) e grade de 30 min, a primeira vaga é hoje 13:00."""
+    html = client.get("/").content.decode()
+    assert "Próximo horário livre" in html and "hoje às 13:00" in html
+    assert "&amp;data=2026-11-02" in html  # o botão já abre o agendamento naquele dia
+
+
+def test_capa_sem_vaga_na_semana_nao_inventa_horario(client, servicos):
+    Bloqueio.objects.create(inicio=quando(0, "00:00"), fim=quando(8, "00:00"), motivo="Férias")
+    html = client.get("/").content.decode()
+    assert "Próximo horário livre" not in html and "Férias" not in html
+    assert "Ver horários livres" in html

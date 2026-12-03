@@ -304,8 +304,11 @@
       return;
     }
     const c = estado.catalogo;
-    estado.dia = c.hoje;
-    const pedido = new URLSearchParams(window.location.search).get("servico");
+    const parametros = new URLSearchParams(window.location.search);
+    const diaPedido = parametros.get("data") || "";
+    const diaValido = /^\d{4}-\d{2}-\d{2}$/.test(diaPedido) && diaPedido >= c.hoje && diaPedido <= c.ultimo_dia;
+    estado.dia = diaValido ? diaPedido : c.hoje;
+    const pedido = parametros.get("servico");
     estado.servico = c.servicos.find(function (s) { return s.id === pedido; }) || (c.servicos.length === 1 ? c.servicos[0] : null);
 
     $("dia-input").min = c.hoje;
