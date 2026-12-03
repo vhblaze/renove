@@ -89,14 +89,13 @@ Horas e valores: `font-variant-numeric: tabular-nums`.
 | Token | Valor | Uso |
 |---|---|---|
 | `--t-rapido` | 140 ms | Hover, foco, toque |
-| `--t-medio` | 240 ms | Trilha de etapas, entrada dos horários, transição entre páginas |
+| `--t-medio` | 240 ms | Trilha de etapas, entrada dos horários |
 | `--t-lento` | 320 ms | Entrada de um passo ou formulário (opacidade + 8 px) |
 | `--t-espera` | 2400 ms | Laço do ponto de "aguardando" |
 | `--curva` | `cubic-bezier(.2, 0, 0, 1)` | Todas as transições |
 | `--passo-cascata` | 14 ms | Atraso entre horários (no máximo 16 passos) |
 
-Só `opacity` e `transform` são animados. `prefers-reduced-motion: reduce` desliga animações, laços e a transição
-entre páginas. Saídas não são animadas: o que some, some na hora (os scripts usam o atributo `hidden`).
+Só `opacity` e `transform` são animados. `prefers-reduced-motion: reduce` desliga animações e laços. Saídas não são animadas: o que some, some na hora (os scripts usam o atributo `hidden`).
 
 ## Componentes base
 
@@ -106,8 +105,11 @@ entre páginas. Saídas não são animadas: o que some, some na hora (os scripts
   mensagem com "✖".
 - **Cartão:** superfície clara, borda fina, raio 14 px, sem sombra.
 - **Situação (`.situacao`):** cápsula com texto e ícone; `aguardando` leva o ponto que respira.
+- **Faixa de dias (`.dia-chip`):** 14 dias a um toque; ponto sob o número = há horário; borda tracejada = sem horário
+  (o rótulo lido diz o mesmo).
 - **Horário (`button.horario`):** seixo de 52 px; escolhido em argila forte.
 - **Topo:** claro no site; escuro (`.topo.painel`) no painel da Ana; página atual com `aria-current="page"`.
+  No painel abaixo de 720 px o menu fica numa linha só e rola de lado (o item seguinte aparece cortado, como pista).
   No site, a entrada da Ana (`.acesso`) é uma cápsula com contorno e ícone: só o ícone abaixo de 480 px (o nome
   "Área da Ana" continua para leitores de tela), ícone e texto acima.
 

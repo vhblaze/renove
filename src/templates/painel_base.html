@@ -3,7 +3,7 @@
 {% block cor_tema %}#2e2723{% endblock %}
 {% block topo %}
 <header class="topo painel">
-  <a class="marca" href="/painel/">{% include "partes/marca.html" %}Renove</a>
+  <a class="marca" href="/painel/">{% include "partes/marca.html" %}<span class="marca-nome">Renove</span></a>
   <nav aria-label="Menu da Ana">
     <a href="/painel/"{% if request.path == "/painel/" %} aria-current="page"{% endif %}>Agenda</a>
     {# Frente 4: contador de pedidos pendentes em TODAS as telas da Ana (RF-10, R-01) #}
@@ -21,6 +21,10 @@
     try { await Renove.api("POST", "/api/auth/logout"); } catch (e) { /* sessão já expirada */ }
     window.location.href = "/entrar/";
   });
+</script>
+<script>
+  // No celular o menu rola de lado: deixa a página atual à vista.
+  (function () { const atual = document.querySelector('.topo nav [aria-current="page"]'); if (atual) atual.scrollIntoView({ block: "nearest", inline: "center" }); })();
 </script>
 <script src="{% static 'js/painel_contador.js' %}"></script>
 {% block scripts_painel %}{% endblock %}
