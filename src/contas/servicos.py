@@ -9,10 +9,14 @@ from django.conf import settings
 from django.contrib.auth import authenticate
 from django.contrib.auth.hashers import check_password, make_password
 from django.contrib.auth.password_validation import validate_password
+from django.contrib.auth.tokens import default_token_generator
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
+from django.utils.encoding import force_bytes, force_str
+from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 from rest_framework.exceptions import ValidationError
 
+from core import email as correio
 from core import relogio
 from core.erros import ErroDominio
 
@@ -21,6 +25,7 @@ from .models import TentativaAutenticacao, Usuario
 MSG_CREDENCIAIS = "E-mail ou senha incorretos."
 MSG_BLOQUEIO = "Muitas tentativas. Aguarde alguns minutos e tente novamente."
 MSG_CODIGO = "Não foi possível recuperar a senha com os dados informados."
+MSG_LINK = "Este link não vale mais. Peça um novo ou use o código de recuperação."
 
 
 def normalizar_email(email: str) -> str:
@@ -146,6 +151,69 @@ def recuperar_senha(email: str, codigo: str, nova_senha: str) -> str:
         limpar_falhas(chave)
         limpar_falhas(chave_tentativa("login", email))  # quem recupera a senha sai do bloqueio de login
     return novo_codigo
+
+
+# ---- Recuperação por link enviado ao e-mail (D-11, Should) ------------------
+
+
+def email_de_recuperacao_ativo() -> bool:
+    """Só há link por e-mail com um provedor real; em "console" nada chegaria à Ana."""
+    return getattr(settings, "EMAIL_PROVEDOR", "console") != "console"
+
+
+def pedir_link_recuperacao(email: str, montar_url) -> None:
+    """Envia o link de redefinição ao e-mail de login. NUNCA diz se o e-mail existe: quem chama
+    responde sempre o mesmo. `montar_url(caminho)` devolve a URL absoluta do site.
+
+    O token é o do Django (HMAC de senha + último login + instante): não fica no banco, vale
+    PASSWORD_RESET_TIMEOUT segundos e morre sozinho quando a senha muda ou a Ana entra.
+    Vai no FRAGMENTO da URL (#), que o navegador não manda ao servidor: não aparece em log.
+    No máximo LOGIN_MAX_FALHAS envios por e-mail a cada janela (não vira canhão de spam).
+    """
+    email = normalizar_email(email)
+    chave = chave_tentativa("link", email)
+    if esta_bloqueado(chave):
+        return
+    registrar_falha(chave)  # aqui a "falha" é só a contagem de pedidos de link
+    usuario = Usuario.objects.filter(email=email, is_staff=True, is_active=True).first()
+    if usuario is None or not email_de_recuperacao_ativo():
+        return
+    uid = urlsafe_base64_encode(force_bytes(usuario.pk))
+    token = default_token_generator.make_token(usuario)
+    minutos = settings.PASSWORD_RESET_TIMEOUT // 60
+    correio.enviar(
+        usuario.email,
+        "Renove: redefinir sua senha",
+        "Olá!\n\nAlguém pediu para redefinir a senha do painel da Renove. Se foi você, abra o link abaixo "
+        f"(vale por {minutos} minutos e só funciona uma vez):\n\n{montar_url('/recuperar/')}#link={uid}.{token}\n\n"
+        "Se não foi você, ignore este e-mail: sua senha continua a mesma.\n",
+    )
+
+
+def _usuario_do_link(uid: str, token: str) -> Usuario | None:
+    try:
+        pk = int(force_str(urlsafe_base64_decode(uid)))
+    except (ValueError, TypeError, OverflowError, UnicodeDecodeError):
+        return None
+    usuario = Usuario.objects.filter(pk=pk, is_staff=True, is_active=True).first()
+    if usuario is None or not default_token_generator.check_token(usuario, token):
+        return None
+    return usuario
+
+
+def redefinir_senha_por_link(uid: str, token: str, nova_senha: str) -> None:
+    """Troca a senha com o link do e-mail. A troca muda o hash da senha, o que invalida o link
+    (uso único). O código de recuperação NÃO muda: ele continua sendo o plano B sem e-mail."""
+    usuario = _usuario_do_link(uid, token)
+    if usuario is None:
+        raise ErroDominio("LINK_INVALIDO", MSG_LINK, status=401)
+    validar_nova_senha(nova_senha, usuario)
+    with transaction.atomic():
+        usuario.set_password(nova_senha)
+        usuario.deve_trocar_senha = False
+        usuario.save(update_fields=["password", "deve_trocar_senha"])
+        limpar_falhas(chave_tentativa("login", usuario.email))
+        limpar_falhas(chave_tentativa("recuperacao", usuario.email))
 
 
 # ---- Criação da conta (comando de implantação) -----------------------------

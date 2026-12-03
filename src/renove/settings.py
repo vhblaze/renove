@@ -179,6 +179,8 @@ CSRF_COOKIE_SECURE = not DEBUG
 # Política de bloqueio de login (RNF-08 / UC06): 5 falhas em 15 min => espera de 15 min.
 LOGIN_MAX_FALHAS = 5
 LOGIN_JANELA_MINUTOS = 15
+# Validade do link de redefinição de senha enviado por e-mail (D-11, Should).
+PASSWORD_RESET_TIMEOUT = 60 * 60
 
 # --- HTTPS e cabeçalhos ------------------------------------------------------
 

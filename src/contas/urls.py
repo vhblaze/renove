@@ -9,4 +9,6 @@ urlpatterns = [
     path("eu", views.EuView.as_view()),
     path("trocar-senha", views.TrocarSenhaView.as_view()),
     path("recuperacao", views.RecuperacaoView.as_view()),
+    path("recuperacao/link", views.PedirLinkView.as_view()),
+    path("recuperacao/link/confirmacao", views.RedefinirPorLinkView.as_view()),
 ]

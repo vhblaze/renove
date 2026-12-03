@@ -10,7 +10,7 @@ Projeto da disciplina — UNITRI (N385 Ciência da Computação / N392 ADS), 202
 |---|---|
 | [`docs/divisao/`](docs/divisao/00_visao_geral.md) | Visão geral e **uma frente por integrante** (leia a sua) |
 | [`docs/adr/`](docs/adr/) | Decisões de arquitetura (stack, hospedagem...) |
-| [`docs/Especificacao_Renove.pdf`](docs/) | Especificação original (colocar aqui o PDF) |
+| [`docs/Especificacao_Renove.pdf`](docs/) | Especificação original (v1.0, 16/10/2026) |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Como trabalhar: branches, commits, PRs, Definition of Done |
 | `.github/` | Templates de PR e de issues |
 | [`docs/guia_base_tecnica.md`](docs/guia_base_tecnica.md) | **Guia da base técnica**: como rodar, convenções da API, relógio, rotinas, ganchos |
@@ -37,6 +37,7 @@ Projeto da disciplina — UNITRI (N385 Ciência da Computação / N392 ADS), 202
 - [x] Clientes, combos e vendas com débito atômico (Frente 5)
 - [x] Gestão: despesas, indicadores, lembretes, LGPD e CSV (Frente 6) · [manual da Ana](docs/manual_ana.md)
 - [x] Área pública (Frente 3): início, pedido em 3 passos e Minha área com cancelamento ([status](docs/divisao/03_area_publica.md))
+- [x] Itens finais: recuperação de senha por link de e-mail (D-11), relatórios em PDF (RF-32) e testes ponta a ponta no navegador (seção 15.1: `pip install -r requirements-e2e.txt && python -m playwright install chromium && pytest -m e2e`)
 - [ ] Modelo de dados e contrato de API acordados entre as frentes
 - [ ] Deploy de "olá mundo" em homologação (contas da Ana — P-12)
 

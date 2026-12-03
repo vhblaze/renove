@@ -18,6 +18,37 @@
   <p><a href="/entrar/">Voltar</a></p>
 </div>
 
+{% if email_ativo %}
+<div class="cartao" id="passo-pedir-link">
+  <h2>Sem o código?</h2>
+  <p class="suave">Enviamos um link para o seu e-mail de login. Ele vale por 1 hora.</p>
+  <form id="form-link" novalidate>
+    <label for="email-link">E-mail</label>
+    <input id="email-link" name="email" type="email" autocomplete="username" inputmode="email" required>
+    <div id="msg-link" class="msg" role="status" aria-live="polite"></div>
+    <button type="submit" class="largo secundario">Enviar link por e-mail</button>
+  </form>
+</div>
+{% endif %}
+
+<div class="cartao" id="passo-link" hidden>
+  <h1>Criar senha nova</h1>
+  <p class="suave">Você abriu o link enviado ao seu e-mail.</p>
+  <form id="form-redefinir" novalidate>
+    <label for="nova_senha_link">Senha nova (mínimo 10 caracteres)</label>
+    <input id="nova_senha_link" name="nova_senha" type="password" autocomplete="new-password" minlength="10" required>
+    <div id="msg-redefinir" class="msg" role="alert" aria-live="polite"></div>
+    <button type="submit" class="largo">Redefinir senha</button>
+  </form>
+  <p><a href="/recuperar/">Usar o código de recuperação</a></p>
+</div>
+
+<div class="cartao" id="passo-pronto" hidden>
+  <h1>Senha redefinida</h1>
+  <div class="msg ok">✔ Pronto. Entre com a senha nova.</div>
+  <p><a class="botao" href="/entrar/">Ir para o login</a></p>
+</div>
+
 <div class="cartao" id="passo-codigo" hidden>
   <h1>Senha redefinida</h1>
   <div class="msg aviso">
@@ -36,9 +67,51 @@
       const r = await Renove.api("POST", "/api/auth/recuperacao", dados);
       document.getElementById("novo-codigo").textContent = r.novo_codigo_recuperacao;
       document.getElementById("passo-form").hidden = true;
+      const pedir = document.getElementById("passo-pedir-link");
+      if (pedir) pedir.hidden = true;
       document.getElementById("passo-codigo").hidden = false;
     },
     document.getElementById("msg")
   );
+
+  // Link do e-mail: /recuperar/#link=<uid>.<token>. O fragmento não vai ao servidor (não entra em log)
+  // e é apagado da barra de endereço assim que é lido. Também vale se esta página já estava aberta
+  // quando a Ana tocou no link (o navegador só troca o fragmento, sem recarregar).
+  let link = null;
+  function lerLink() {
+    const partes = /^#link=([^.]+)\.(.+)$/.exec(window.location.hash);
+    if (!partes) return;
+    link = { uid: partes[1], token: partes[2] };
+    history.replaceState(null, "", window.location.pathname);
+    document.getElementById("passo-form").hidden = true;
+    const pedir = document.getElementById("passo-pedir-link");
+    if (pedir) pedir.hidden = true;
+    document.getElementById("passo-link").hidden = false;
+  }
+  Renove.ligarFormulario(
+    document.getElementById("form-redefinir"),
+    async function (dados) {
+      await Renove.api("POST", "/api/auth/recuperacao/link/confirmacao",
+        { uid: link.uid, token: link.token, nova_senha: dados.nova_senha });
+      document.getElementById("passo-link").hidden = true;
+      document.getElementById("passo-pronto").hidden = false;
+    },
+    document.getElementById("msg-redefinir")
+  );
+  window.addEventListener("hashchange", lerLink);
+  lerLink();
+
+  const formLink = document.getElementById("form-link");
+  if (formLink) {
+    Renove.ligarFormulario(
+      formLink,
+      async function (dados) {
+        await Renove.api("POST", "/api/auth/recuperacao/link", dados);
+        Renove.mostrar(document.getElementById("msg-link"), "ok",
+          ["Se este for o e-mail de login, o link chega em instantes. Confira também a caixa de spam."]);
+      },
+      document.getElementById("msg-link")
+    );
+  }
 </script>
 {% endblock %}

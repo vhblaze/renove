@@ -10,5 +10,6 @@ urlpatterns = [
     path("lembretes", views.LembretesView.as_view()),
     path("clientes/<uuid:pk>/anonimizacao", views.AnonimizacaoView.as_view()),
     path("exportacoes/<str:tipo>.csv", views.ExportacaoView.as_view()),
+    path("exportacoes/<str:tipo>.pdf", views.ExportacaoPdfView.as_view()),
     path("configuracao/feed-ics", views.FeedIcsView.as_view()),
 ]

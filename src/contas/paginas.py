@@ -3,6 +3,8 @@ from functools import wraps
 from django.shortcuts import redirect, render
 from django.views.decorators.csrf import ensure_csrf_cookie
 
+from . import servicos
+
 
 def exige_ana(view):
     """Decorator para PÁGINAS do painel: manda para o login (ou para a troca de senha)."""
@@ -36,4 +38,4 @@ def trocar_senha(request):
 
 @ensure_csrf_cookie
 def recuperar(request):
-    return render(request, "contas/recuperar.html")
+    return render(request, "contas/recuperar.html", {"email_ativo": servicos.email_de_recuperacao_ativo()})

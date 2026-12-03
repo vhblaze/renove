@@ -1,5 +1,5 @@
 """Gestão (Frente 6): despesas (RF-29), indicadores (RF-30, US-12), lembretes (RF-19), anonimização (RF-31, CT-34)
-e exportação CSV (RF-32). "Agora" = segunda 02/11/2026 10:00."""
+e exportação CSV e PDF (RF-32). "Agora" = segunda 02/11/2026 10:00."""
 
 from datetime import date, datetime, timedelta
 
@@ -162,7 +162,8 @@ def test_exportacao_csv_em_formato_brasileiro(api_ana, cliente, servicos):
 
 
 @pytest.mark.parametrize("url", ["/api/despesas?de=2026-11-01&ate=2026-11-30", "/api/indicadores?de=2026-11-01&ate=2026-11-30",
-                                 "/api/lembretes", "/api/exportacoes/vendas.csv?de=2026-11-01&ate=2026-11-30"])
+                                 "/api/lembretes", "/api/exportacoes/vendas.csv?de=2026-11-01&ate=2026-11-30",
+                                 "/api/exportacoes/vendas.pdf?de=2026-11-01&ate=2026-11-30"])
 def test_gestao_exige_a_ana(api, url):
     assert api.get(url).status_code in (401, 403)
 

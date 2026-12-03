@@ -226,6 +226,8 @@ ABERTAS = {
     "/api/auth/csrf",
     "/api/auth/login",
     "/api/auth/recuperacao",
+    "/api/auth/recuperacao/link",
+    "/api/auth/recuperacao/link/confirmacao",
     "/api/interno/rotinas",
     "/api/interno/ip",
     "/api/publico/disponibilidade",  # Frente 2: só janelas livres, sem dados de clientes (RN-25, CT-33)

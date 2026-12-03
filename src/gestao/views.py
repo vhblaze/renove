@@ -6,6 +6,7 @@
     GET  /api/lembretes                    RF-19: sessões CONFIRMADAS de amanhã com o link wa.me pronto
     POST /api/clientes/{id}/anonimizacao   RF-31 {"confirmar": true}
     GET  /api/exportacoes/{vendas|despesas|atendimentos}.csv?de=&ate=   RF-32 (Could)
+    GET  /api/exportacoes/{vendas|despesas|atendimentos}.pdf?de=&ate=   RF-32: o mesmo relatório em PDF
     POST/DELETE /api/configuracao/feed-ics  RF-21: gera (ou desliga) o link secreto do feed .ics
     GET  /agenda/{token}.ics               o feed em si (fora de /api: é lido pelo Google Agenda, sem sessão)
 """
@@ -25,7 +26,7 @@ from core import relogio
 from core.erros import ErroDominio
 from painel import whatsapp
 
-from . import anonimizacao, ics, indicadores
+from . import anonimizacao, ics, indicadores, pdf
 from .models import Despesa
 from .serializers import DespesaSerializer
 
@@ -119,34 +120,66 @@ def _reais(centavos: int) -> str:
     return f"{centavos // 100},{centavos % 100:02d}"
 
 
+TITULOS = {"vendas": "Vendas", "despesas": "Despesas", "atendimentos": "Atendimentos"}
+
+
+def _tabela(tipo: str, de, ate) -> tuple[list, list[list], list, list | None]:
+    """Dados de uma exportação: (cabeçalho, linhas, alinhamento das colunas, linha de total).
+    A mesma tabela alimenta o CSV e o PDF, para os dois nunca divergirem."""
+    fuso = relogio.fuso()
+    if tipo == "vendas":
+        vendas = list(Venda.objects.select_related("cliente").filter(vendida_em__gte=de, vendida_em__lte=ate).order_by("vendida_em"))
+        linhas = [[v.vendida_em.strftime("%d/%m/%Y"), v.cliente.nome, v.descricao, _reais(v.valor_tabela_centavos),
+                   _reais(v.valor_cobrado_centavos), v.motivo_desconto, v.forma_pagamento, "sim" if v.estornada_em else "não"]
+                  for v in vendas]
+        recebido = sum(v.valor_cobrado_centavos for v in vendas if not v.estornada_em)
+        return (["data", "cliente", "descricao", "tabela_reais", "cobrado_reais", "motivo_desconto", "pagamento", "estornada"],
+                linhas, [None, None, None, pdf.DIREITA, pdf.DIREITA, None, None, None],
+                ["", "", "Total recebido (sem estornadas)", "", _reais(recebido), "", "", ""])
+    if tipo == "despesas":
+        despesas = list(Despesa.objects.filter(data__gte=de, data__lte=ate).order_by("data"))
+        linhas = [[d.data.strftime("%d/%m/%Y"), d.descricao, d.categoria, _reais(d.valor_centavos)] for d in despesas]
+        return (["data", "descricao", "categoria", "valor_reais"], linhas, [None, None, None, pdf.DIREITA],
+                ["", "Total", "", _reais(sum(d.valor_centavos for d in despesas))])
+    if tipo == "atendimentos":
+        inicio, fim = indicadores._limites(de, ate)
+        linhas = []
+        for a in Agendamento.objects.select_related("cliente").filter(inicio__gte=inicio, inicio__lt=fim).order_by("inicio"):
+            local = a.inicio.astimezone(fuso)
+            linhas.append([local.strftime("%d/%m/%Y"), local.strftime("%H:%M"), a.cliente.nome, a.servico_nome,
+                           a.status, "sim" if a.combo_id else "não", a.codigo])
+        return ["data", "hora", "cliente", "servico", "situacao", "combo", "codigo"], linhas, [None] * 7, None
+    raise ErroDominio("NAO_ENCONTRADO", "Exportação não encontrada.", status=404)
+
+
 class ExportacaoView(APIView):
     """CSV com separador ";" e vírgula decimal: abre direto no Excel em português."""
 
     def get(self, request, tipo):
         de, ate = _periodo(request)
+        cabecalho, linhas, _, _ = _tabela(tipo, de, ate)
         resposta = HttpResponse(content_type="text/csv; charset=utf-8")
         resposta["Content-Disposition"] = f'attachment; filename="renove-{tipo}-{de}-a-{ate}.csv"'
         resposta.write("\ufeff")  # BOM: o Excel reconhece o UTF-8 (acentos)
         escrita = csv.writer(resposta, delimiter=";")
-        fuso = relogio.fuso()
-        if tipo == "vendas":
-            escrita.writerow(["data", "cliente", "descricao", "tabela_reais", "cobrado_reais", "motivo_desconto", "pagamento", "estornada"])
-            for v in Venda.objects.select_related("cliente").filter(vendida_em__gte=de, vendida_em__lte=ate).order_by("vendida_em"):
-                escrita.writerow([v.vendida_em.strftime("%d/%m/%Y"), v.cliente.nome, v.descricao, _reais(v.valor_tabela_centavos),
-                                  _reais(v.valor_cobrado_centavos), v.motivo_desconto, v.forma_pagamento, "sim" if v.estornada_em else "não"])
-        elif tipo == "despesas":
-            escrita.writerow(["data", "descricao", "categoria", "valor_reais"])
-            for d in Despesa.objects.filter(data__gte=de, data__lte=ate).order_by("data"):
-                escrita.writerow([d.data.strftime("%d/%m/%Y"), d.descricao, d.categoria, _reais(d.valor_centavos)])
-        elif tipo == "atendimentos":
-            inicio, fim = indicadores._limites(de, ate)
-            escrita.writerow(["data", "hora", "cliente", "servico", "situacao", "combo", "codigo"])
-            for a in Agendamento.objects.select_related("cliente").filter(inicio__gte=inicio, inicio__lt=fim).order_by("inicio"):
-                local = a.inicio.astimezone(fuso)
-                escrita.writerow([local.strftime("%d/%m/%Y"), local.strftime("%H:%M"), a.cliente.nome, a.servico_nome,
-                                  a.status, "sim" if a.combo_id else "não", a.codigo])
-        else:
-            raise ErroDominio("NAO_ENCONTRADO", "Exportação não encontrada.", status=404)
+        escrita.writerow(cabecalho)
+        escrita.writerows(linhas)
+        return resposta
+
+
+class ExportacaoPdfView(APIView):
+    """O mesmo relatório em PDF (A4 deitado), com total no fim, para imprimir ou mandar ao contador."""
+
+    def get(self, request, tipo):
+        de, ate = _periodo(request)
+        cabecalho, linhas, alinhamento, total = _tabela(tipo, de, ate)
+        periodo = f"{de.strftime('%d/%m/%Y')} a {ate.strftime('%d/%m/%Y')}"
+        emitido = relogio.agora().astimezone(relogio.fuso()).strftime("%d/%m/%Y %H:%M")
+        conteudo = pdf.gerar(f"Renove · {TITULOS[tipo]}", f"Período: {periodo} · {len(linhas)} registro(s) · emitido em {emitido}",
+                             cabecalho, linhas, alinhamento, total)
+        resposta = HttpResponse(conteudo, content_type="application/pdf")
+        resposta["Content-Disposition"] = f'attachment; filename="renove-{tipo}-{de}-a-{ate}.pdf"'
+        resposta["Cache-Control"] = "no-store"
         return resposta
 
 

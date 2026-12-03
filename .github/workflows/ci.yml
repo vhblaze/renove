@@ -74,3 +74,44 @@ jobs:
       - name: Testes (PostgreSQL real)
         # RNF-15: cobertura >= 80% nos módulos de agenda e combo (relatório no log do CI)
         run: pytest --cov=agenda --cov=combos --cov-report=term --cov-fail-under=80
+
+  ponta-a-ponta:
+    # Seção 15.1: UC02, UC05, UC07, UC10 e UC14 num navegador de verdade (Chromium, tela de 360 px).
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: renove
+          POSTGRES_PASSWORD: renove
+          POSTGRES_DB: renove
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U renove -d renove"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://renove:renove@localhost:5432/renove
+      DEBUG: "1"
+    defaults:
+      run:
+        working-directory: src
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: src/requirements-e2e.txt
+
+      - name: Instalar dependências e o navegador
+        run: |
+          pip install -r requirements-e2e.txt
+          python -m playwright install --with-deps chromium
+
+      - name: Testes ponta a ponta (navegador)
+        run: pytest -m e2e
