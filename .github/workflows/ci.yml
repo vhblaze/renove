@@ -72,4 +72,5 @@ jobs:
           ALLOWED_HOSTS: renove.exemplo.com
 
       - name: Testes (PostgreSQL real)
-        run: pytest
+        # RNF-15: cobertura >= 80% nos módulos de agenda e combo (relatório no log do CI)
+        run: pytest --cov=agenda --cov=combos --cov-report=term --cov-fail-under=80
