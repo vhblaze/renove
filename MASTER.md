@@ -105,6 +105,8 @@ entre páginas. Saídas não são animadas: o que some, some na hora (os scripts
 - **Situação (`.situacao`):** cápsula com texto e ícone; `aguardando` leva o ponto que respira.
 - **Horário (`button.horario`):** seixo de 52 px; escolhido em argila forte.
 - **Topo:** claro no site; escuro (`.topo.painel`) no painel da Ana; página atual com `aria-current="page"`.
+  No site, a entrada da Ana (`.acesso`) é uma cápsula com contorno e ícone: só o ícone abaixo de 480 px (o nome
+  "Área da Ana" continua para leitores de tela), ícone e texto acima.
 
 ## O que não pode mudar sem combinar
 
