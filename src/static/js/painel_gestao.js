@@ -46,7 +46,9 @@
     const area = $("indicadores");
     Renove.limpar($("msg-indicadores"));
     ["vendas", "despesas", "atendimentos"].forEach(function (t) {
-      $("csv-" + t).href = "/api/exportacoes/" + t + ".csv?de=" + periodo.de + "&ate=" + periodo.ate;
+      ["csv", "pdf"].forEach(function (formato) {
+        $(formato + "-" + t).href = "/api/exportacoes/" + t + "." + formato + "?de=" + periodo.de + "&ate=" + periodo.ate;
+      });
     });
     try {
       const d = await Renove.api("GET", "/api/indicadores?de=" + periodo.de + "&ate=" + periodo.ate);

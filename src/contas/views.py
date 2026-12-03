@@ -8,7 +8,13 @@ from rest_framework.views import APIView
 
 from . import servicos
 from .permissoes import EhAnaTrocaPendente
-from .serializers import LoginSerializer, RecuperacaoSerializer, TrocarSenhaSerializer
+from .serializers import (
+    LoginSerializer,
+    PedirLinkSerializer,
+    RecuperacaoSerializer,
+    RedefinirPorLinkSerializer,
+    TrocarSenhaSerializer,
+)
 
 
 def _dados_usuario(usuario):
@@ -101,3 +107,35 @@ class RecuperacaoView(APIView):
             dados.validated_data["nova_senha"],
         )
         return Response({"ok": True, "novo_codigo_recuperacao": novo})
+
+
+@method_decorator(csrf_protect, name="dispatch")
+class PedirLinkView(APIView):
+    """POST /api/auth/recuperacao/link — manda o link de redefinição por e-mail (D-11, Should).
+
+    Responde SEMPRE 200 com o mesmo corpo: não revela se o e-mail existe nem se há e-mail configurado."""
+
+    permission_classes = [AllowAny]
+    authentication_classes: list = []
+
+    def post(self, request):
+        dados = PedirLinkSerializer(data=request.data)
+        dados.is_valid(raise_exception=True)
+        servicos.pedir_link_recuperacao(dados.validated_data["email"], request.build_absolute_uri)
+        return Response({"ok": True})
+
+
+@method_decorator(csrf_protect, name="dispatch")
+class RedefinirPorLinkView(APIView):
+    """POST /api/auth/recuperacao/link/confirmacao — troca a senha com o link do e-mail. 200, 401, 422."""
+
+    permission_classes = [AllowAny]
+    authentication_classes: list = []
+
+    def post(self, request):
+        dados = RedefinirPorLinkSerializer(data=request.data)
+        dados.is_valid(raise_exception=True)
+        servicos.redefinir_senha_por_link(
+            dados.validated_data["uid"], dados.validated_data["token"], dados.validated_data["nova_senha"]
+        )
+        return Response({"ok": True})

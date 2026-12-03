@@ -1,0 +1,6 @@
+# Testes ponta a ponta no navegador (seção 15.1 da especificação). Fora do requirements-dev para ninguém
+# ser obrigado a baixar um navegador (~125 MB) só para rodar a suíte normal.
+#   pip install -r requirements-e2e.txt && python -m playwright install chromium
+#   pytest -m e2e
+-r requirements-dev.txt
+playwright>=1.49,<2

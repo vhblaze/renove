@@ -30,7 +30,7 @@ Tudo funciona pelo celular. Entre em **/entrar/** com seu e-mail e senha. No top
   - *Atendida* = teve pelo menos 1 atendimento realizado no período. *Nova* = o primeiro atendimento dela foi no período. *Recorrente* = já tinha vindo antes.
 - **Clientes sem retorno há mais de 60 dias**: lista com botão de WhatsApp para chamar de volta.
 - **Despesas**: descrição, categoria (as já usadas aparecem como sugestão), valor e data.
-- **Planilhas**: botões **Vendas / Despesas / Atendimentos (CSV)** abrem no Excel.
+- **Planilhas e relatórios**: botões **Vendas / Despesas / Atendimentos (CSV)** abrem no Excel; os mesmos em **(PDF)** servem para imprimir ou mandar ao contador, já com o total.
 
 ## Configuração
 
@@ -42,6 +42,6 @@ Horário de funcionamento, intervalo entre atendimentos, antecedência para pedi
 
 ## Se algo der errado
 
-- **Esqueci a senha**: use **/recuperar/** com o código de recuperação que você recebeu na implantação. Guarde esse código num lugar seguro.
+- **Esqueci a senha**: use **/recuperar/** com o código de recuperação que você recebeu na implantação. Guarde esse código num lugar seguro. Se o e-mail do sistema estiver configurado, a mesma tela tem **Enviar link por e-mail**: o link chega no seu e-mail de login e vale 1 hora.
 - **"O agendamento foi alterado"**: outra tela mudou o mesmo horário. A lista é atualizada sozinha; confira e repita.
 - **Cinco senhas erradas seguidas** bloqueiam o login por 15 minutos.

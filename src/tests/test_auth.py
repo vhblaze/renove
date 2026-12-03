@@ -1,7 +1,9 @@
 """Login, bloqueio, recuperação e troca de senha da Ana (RF-08, UC06, RNF-08, CT-35)."""
 
+import re
 from datetime import timedelta
 from io import StringIO
+from unittest.mock import patch
 
 import pytest
 from django.core.management import CommandError, call_command
@@ -242,3 +244,79 @@ def test_definir_senha_ana_redefine_conta_existente_e_recusa_senha_fraca(monkeyp
     call_command("definir_senha_ana")
     ana.refresh_from_db()
     assert ana.check_password("outra-senha-bem-longa-77")
+
+
+# ---- Recuperação por link de e-mail (D-11, Should) ------------------------
+
+
+@pytest.fixture
+def email_real(settings):
+    settings.EMAIL_PROVEDOR = "smtp"
+    settings.EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
+    settings.EMAIL_REMETENTE = "avisos@renove.test"
+
+
+def pedir_link(api, email):
+    return api.post("/api/auth/recuperacao/link", {"email": email}, format="json")
+
+
+def redefinir(api, uid, token, nova="NovaSenha#2026"):
+    return api.post("/api/auth/recuperacao/link/confirmacao", {"uid": uid, "token": token, "nova_senha": nova}, format="json")
+
+
+def link_do_email():
+    from django.core import mail
+
+    uid, token = re.search(r"#link=([^.\s]+)\.(\S+)", mail.outbox[-1].body).groups()
+    return uid, token
+
+
+def test_link_de_recuperacao_troca_a_senha_e_vale_uma_vez(api, ana, email_real):
+    from django.core import mail
+
+    assert pedir_link(api, ana.email.upper()).status_code == 200
+    assert len(mail.outbox) == 1 and mail.outbox[0].to == [ana.email]
+    assert "/recuperar/#link=" in mail.outbox[0].body  # no fragmento: o token não chega ao servidor
+    uid, token = link_do_email()
+
+    assert redefinir(api, uid, token, "curta").status_code == 422  # senha fraca não queima o link
+    assert redefinir(api, uid, token).status_code == 200
+    assert entrar(api, ana.email, "NovaSenha#2026").status_code == 200
+    resposta = redefinir(api, uid, token, "OutraSenha#2026")  # uso único
+    assert resposta.status_code == 401 and resposta.json()["codigo"] == "LINK_INVALIDO"
+
+
+def test_link_de_recuperacao_nao_revela_se_o_email_existe(api, ana, email_real):
+    from django.core import mail
+
+    existente = pedir_link(api, ana.email)
+    inexistente = pedir_link(api, "ninguem@renove.test")
+    assert existente.status_code == inexistente.status_code == 200 and existente.json() == inexistente.json()
+    assert len(mail.outbox) == 1
+
+
+def test_link_de_recuperacao_expira_e_recusa_adulterado(api, ana, email_real):
+    from django.utils import timezone
+
+    pedir_link(api, ana.email)
+    uid, token = link_do_email()
+    assert redefinir(api, uid, token[:-1] + ("a" if token[-1] != "a" else "b")).status_code == 401
+    assert redefinir(api, "naoebase64!", token).status_code == 401
+    with patch("django.contrib.auth.tokens.PasswordResetTokenGenerator._now", return_value=timezone.now().replace(tzinfo=None) + timedelta(hours=2)):
+        assert redefinir(api, uid, token).status_code == 401
+    assert entrar(api, ana.email, SENHA).status_code == 200  # a senha antiga continua valendo
+
+
+def test_link_de_recuperacao_limita_envios_e_respeita_email_desligado(api, ana, email_real, settings):
+    from django.core import mail
+
+    for _ in range(7):
+        assert pedir_link(api, ana.email).status_code == 200
+    assert len(mail.outbox) == 5  # LOGIN_MAX_FALHAS por janela
+
+    mail.outbox.clear()
+    settings.EMAIL_PROVEDOR = "console"
+    assert pedir_link(api, "outra@renove.test").status_code == 200 and mail.outbox == []
+    assert 'id="form-link"' not in api.get("/recuperar/").content.decode()
+    settings.EMAIL_PROVEDOR = "smtp"
+    assert 'id="form-link"' in api.get("/recuperar/").content.decode()
