@@ -7,8 +7,8 @@ services:
     runtime: python
     plan: free
     # O plano gratuito não tem "pre-deploy command" (só planos pagos) e não tem shell:
-    # collectstatic e migrate rodam no build, uma vez por deploy.
-    buildCommand: cd src && pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate --noinput
+    # collectstatic, migrate e a carga inicial rodam no build, uma vez por deploy (src/preparar_banco.sh).
+    buildCommand: cd src && pip install -r requirements.txt && python manage.py collectstatic --noinput && bash preparar_banco.sh
     # 512 MB de RAM e o Argon2 do Django usa ~100 MiB por hash de senha: poucas threads.
     # NÃO ative o log de acesso do gunicorn: a URL da Minha área contém o token da cliente.
     startCommand: cd src && gunicorn renove.wsgi --workers 1 --threads 2 --timeout 60
@@ -23,6 +23,10 @@ services:
         generateValue: true # copie do painel do Render para o cron externo
       - key: DATABASE_URL
         sync: false # cole a URL do Neon (com ?sslmode=require) quando o Render pedir
+      - key: DADOS_DEMO
+        value: "1" # homologação: carrega dados FICTÍCIOS. Em produção com a Ana, troque para "0"
+      - key: ANA_EMAIL
+        sync: false # e-mail de login da Ana; a senha temporária sai no log do build
       - key: CONFIAR_PROXY_HTTPS
         value: "1" # CONFIRMAR com /api/interno/ip (requisicao_segura deve ser true)
       - key: CONFIAR_X_FORWARDED_FOR
