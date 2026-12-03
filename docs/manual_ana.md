@@ -10,6 +10,7 @@ Tudo funciona pelo celular. Entre em **/entrar/** com seu e-mail e senha. No top
 | Marcar uma cliente que chamou no WhatsApp | **Agenda → + Agendar** | Busque a cliente pelo nome ou celular (ou **+ Cliente nova**), escolha serviço, dia e horário livre. Fica confirmado na hora. |
 | Fechar o atendimento | **Agenda** | Depois do horário de início aparecem **✔ Realizado** e **✖ Faltou** (toque duas vezes para confirmar). Com combo, a sessão é descontada sozinha. Sessão avulsa: a tela já abre a venda com o valor; escolha a forma de pagamento e registre. |
 | Marcou falta por engano | **Agenda** | **Corrigir: foi realizado** e escreva o motivo. |
+| Ver o que aconteceu com um horário | **Agenda** | Abra **Histórico** embaixo do atendimento: cada mudança com data, hora, quem fez e o motivo. |
 | Remarcar ou cancelar | **Agenda** | **Remarcar** mostra os horários livres; **Cancelar** pede o motivo. Com menos de 24 h e combo, a sessão é descontada, a não ser que você desmarque a opção. |
 | Não atender num período | **Agenda → + Bloqueio** | Manhã, tarde, dia inteiro ou outro horário. O motivo é só seu. |
 | Lembrar as clientes de amanhã | **Gestão → Lembretes** | Um botão de WhatsApp por cliente, com a mensagem pronta. |
@@ -32,6 +33,10 @@ Tudo funciona pelo celular. Entre em **/entrar/** com seu e-mail e senha. No top
 - **Planilhas**: botões **Vendas / Despesas / Atendimentos (CSV)** abrem no Excel.
 
 ## Configuração
+
+- **E-mail para avisos:** cada pedido novo do site chega também no seu e-mail, com o prazo para responder.
+- **Lembrete por e-mail 24 h antes:** marque a opção e as clientes que têm e-mail recebem o lembrete sozinhas (uma vez por sessão).
+- **Ver a agenda no Google Agenda:** toque **Gerar endereço**, copie e, no Google Agenda, vá em "Outras agendas" → "+" → "Do URL". É só para ver; as mudanças continuam aqui. Gerar outro desliga o anterior.
 
 Horário de funcionamento, intervalo entre atendimentos, antecedência para pedidos, prazos, seu WhatsApp, serviços e planos (preços). Mudar preço não altera o que já foi agendado ou vendido. Para tirar um serviço do site, **desative**: o histórico continua.
 

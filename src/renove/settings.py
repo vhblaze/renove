@@ -257,6 +257,11 @@ CRON_TOKEN = os.environ.get("CRON_TOKEN", "")
 BACKUP_DIR = os.environ.get("BACKUP_DIR", "")
 BACKUP_RETENCAO_DIAS = env_int("BACKUP_RETENCAO_DIAS", 7)
 
+# --- E-mail transacional (RF-18, RF-20) --- veja core/email.py
+EMAIL_PROVEDOR = os.environ.get("EMAIL_PROVEDOR", "console")
+EMAIL_REMETENTE = os.environ.get("EMAIL_REMETENTE", "")
+EMAIL_API_KEY = os.environ.get("EMAIL_API_KEY", "")
+
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,

@@ -38,6 +38,7 @@ class ConfiguracaoSerializer(serializers.ModelSerializer):
             "retencao_meses",
             "whatsapp_ana",
             "email_avisos",
+            "lembrete_email_ativo",
             "funcionamento",
         ]
 

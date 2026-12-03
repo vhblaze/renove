@@ -10,7 +10,15 @@ recorrentes, receita por serviço e plano, despesas, saldo e faltas (RF-30, US-1
 WhatsApp, lembretes de amanhã por `wa.me` (RF-19), anonimização a pedido e rotina de retenção (RF-31, RN-28, CT-34) e exportação
 CSV (RF-32). Tela **Gestão** (`/painel/gestao/`). Manual da Ana: [`../manual_ana.md`](../manual_ana.md).
 
-**Não feito (Could):** e-mail automático 24 h antes (RF-20, depende do provedor de e-mail, D6) e feed `.ics` (RF-21).
+**Também entregues (03/12/2026):** aviso de novo pedido por e-mail (RF-18), lembrete por e-mail 24 h antes (RF-20, liga na
+Configuração), feed `.ics` para o Google Agenda (RF-21), histórico do agendamento na agenda (RF-17), saldo "combo 2/5" junto
+do atendimento (seção 11.3), link da Minha área na mensagem de confirmação (US-06). RNF-06 medido em teste (`test_desempenho.py`:
+p95 de ~10 ms em horários livres e ~50 ms na agenda do dia, com 2.555 agendamentos). RNF-15: cobertura de 96% em agenda e combos,
+exigida (≥ 80%) no CI.
+
+**E-mail:** o envio está em `core/email.py`, com provedor trocável por `EMAIL_PROVEDOR` (`console`, `smtp`, `brevo`, `resend`).
+O Render Free bloqueia SMTP: em produção use `brevo` ou `resend` (API HTTPS, plano gratuito) com `EMAIL_REMETENTE` verificado e
+`EMAIL_API_KEY`. Enquanto não houver conta, fica em `console` (só registra no log) e nada quebra.
 **Depende de pessoas:** deploy nas contas da Ana, teste com 5 pessoas (RNF-04), aparelhos reais (RNF-13), respostas Q-01 a Q-12.
 
 ## Objetivo

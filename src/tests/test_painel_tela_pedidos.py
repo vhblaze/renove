@@ -80,7 +80,9 @@ def test_aprovar_devolve_link_com_a_mensagem_de_confirmacao(api_ana, novo_client
 
     numero, texto = texto_do_link(r["avisar_cliente"])
     assert numero == c.celular.lstrip("+")
-    assert texto == "Olá, Mariana! Seu horário está confirmado: Drenagem Linfática, qui 05/11 às 14:00."
+    # Seção 11.5: confirmação + link da Minha área (a cliente desta fixture ainda não tinha link)
+    assert texto.startswith("Olá, Mariana! Seu horário está confirmado: Drenagem Linfática, qui 05/11 às 14:00. "
+                            "Acompanhe ou cancele (até 24 h antes): http://testserver/area/")
 
 
 def test_recusar_devolve_link_com_a_mensagem_de_recusa_e_o_site(api_ana, novo_cliente, servicos):

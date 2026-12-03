@@ -80,3 +80,14 @@ def localizar_ou_criar_por_celular(*, nome: str, celular: str, email: str = "") 
         except IntegrityError:
             existente = Cliente.objects.get(celular=celular)
     return ClienteLocalizada(existente, False, not _mesmo_nome(existente.nome, nome))
+
+
+def link_area_para_aviso(cliente: Cliente, request) -> str:
+    """Link da Minha área para a mensagem de confirmação (US-06, seção 11.5).
+
+    Só gera quando a cliente AINDA NÃO tem link (ex.: cadastrada pela Ana). Quem já tem (pedido pelo site) recebeu o
+    link na confirmação do pedido; gerar outro aqui desligaria o dela sem aviso. Devolve "" nesse caso.
+    """
+    if cliente.token_area_hash:
+        return ""
+    return request.build_absolute_uri(f"/area/{novo_token_area(cliente)}/")

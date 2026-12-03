@@ -26,6 +26,7 @@ from agenda.models import Agendamento, Autor, StatusAgendamento
 from agenda.serializers import agendamento_para_dict
 from agenda.servicos import erro_validacao
 from agenda.transicoes import transicionar
+from clientes import servicos as clientes
 from core import relogio
 
 from . import whatsapp
@@ -90,8 +91,9 @@ class AprovacaoView(APIView):
             )
         agendamento = transicionar(pk, StatusAgendamento.CONFIRMADO, autor=Autor.ANA, versao=dados["versao"])
         resposta = agendamento_para_dict(agendamento)
+        link_area = clientes.link_area_para_aviso(agendamento.cliente, request)
         resposta["avisar_cliente"] = whatsapp.link_para_cliente(
-            agendamento, whatsapp.mensagem_aprovacao(agendamento)
+            agendamento, whatsapp.mensagem_aprovacao(agendamento, link_area)
         )
         return Response(resposta)
 

@@ -78,6 +78,8 @@ def _anotar_combo_e_venda(consulta):
 
     return consulta.annotate(
         combo_nome=Subquery(ComboCliente.objects.filter(pk=OuterRef("combo_id")).values("nome")[:1]),
+        combo_usadas=Subquery(ComboCliente.objects.filter(pk=OuterRef("combo_id")).values("sessoes_usadas")[:1]),
+        combo_total=Subquery(ComboCliente.objects.filter(pk=OuterRef("combo_id")).values("total_sessoes")[:1]),
         venda_registrada=Exists(Venda.objects.filter(agendamento=OuterRef("pk"), estornada_em__isnull=True)),
     )
 
