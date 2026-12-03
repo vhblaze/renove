@@ -113,5 +113,6 @@ class AgendarView(APIView):
             combo_id=d.get("combo_id"),
         )
         dados = agendamento_para_dict(ag)
-        dados["avisar_cliente"] = whatsapp.link_para_cliente(ag, whatsapp.mensagem_aprovacao(ag))
+        link_area = clientes.link_area_para_aviso(cliente, request)  # US-06: confirmação + link da Minha área
+        dados["avisar_cliente"] = whatsapp.link_para_cliente(ag, whatsapp.mensagem_aprovacao(ag, link_area))
         return Response(dados, status=201)

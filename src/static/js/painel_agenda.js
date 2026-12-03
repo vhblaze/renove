@@ -182,8 +182,33 @@
     return form;
   }
 
+  /* RF-17 / US-08: histórico do agendamento, com data, hora, autor e motivo de cada evento. */
+  const AUTOR = { CLIENTE: "cliente", ANA: "você", SISTEMA: "sistema" };
+  const EVENTO = { CRIADO: "Criado", APROVADO: "Aprovado", RECUSADO: "Recusado", EXPIRADO: "Expirou", CANCELADO: "Cancelado",
+    REMARCADO: "Remarcado", REALIZADO: "Realizado", FALTA: "Falta", CORRECAO: "Corrigido para realizado" };
+  function botaoHistorico(a) {
+    const detalhes = el("details", { class: "historico" }, [el("summary", { texto: "Histórico · código " + a.codigo })]);
+    detalhes.addEventListener("toggle", async function () {
+      if (!detalhes.open || detalhes.dataset.carregado) return;
+      detalhes.dataset.carregado = "1";
+      const lista = el("ul", { class: "lista-simples" });
+      detalhes.append(lista);
+      try {
+        const eventos = await Renove.api("GET", "/api/agendamentos/" + a.id + "/historico");
+        eventos.forEach(function (e) {
+          const quando = e.ocorrido_em.slice(8, 10) + "/" + e.ocorrido_em.slice(5, 7) + " " + horaDe(e.ocorrido_em);
+          lista.append(el("li", { texto: quando + " · " + (EVENTO[e.tipo] || e.tipo) + " por " + (AUTOR[e.autor] || e.autor) +
+            (e.motivo ? " · " + e.motivo : "") }));
+        });
+      } catch (erro) { tratarErro(erro, msgAgenda); }
+    });
+    return detalhes;
+  }
+
   function linhaAgendamento(a) {
-    const combo = a.combo_id ? " · combo" + (a.combo_nome ? ": " + a.combo_nome : "") : "";
+    // Seção 11.3: saldo do combo sempre visível junto do agendamento ("combo 2/5").
+    const combo = a.combo_id ? " · " + (a.combo_nome || "combo") +
+      (a.combo_total ? " " + a.combo_usadas + "/" + a.combo_total : "") : "";
     const caixa = el("div", { class: "msg", role: "alert" });
     let acoes = null;
     if (a.status === "CONFIRMADO") {
@@ -248,6 +273,7 @@
         a.status === "SOLICITADO" ? el("a", { href: "/painel/pedidos/", texto: "Decidir em Pedidos" }) : null,
       ]),
       acoes, // fora da coluna estreita: o formulário de cancelamento usa a largura toda
+      botaoHistorico(a),
     ];
     return el("li", { class: "item-agenda" }, filhos);
   }

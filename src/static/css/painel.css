@@ -92,3 +92,4 @@ input[type=tel], input[type=number] { width: 100%; min-height: var(--toque); pad
 .periodo-escolha { margin-bottom: 8px; }
 .exportar { margin-top: 12px; }
 .lgpd { margin-top: 1rem; } .lgpd summary { min-height: var(--toque); display: flex; align-items: center; cursor: pointer; }
+.historico { grid-column: 1 / -1; font-size: .95rem; } .historico summary { min-height: var(--toque); display: flex; align-items: center; cursor: pointer; color: var(--cor-texto-suave); }

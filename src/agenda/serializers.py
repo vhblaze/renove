@@ -31,6 +31,8 @@ def agendamento_para_dict(ag: Agendamento) -> dict:
         "versao": ag.versao,
         # Preenchidos só quando a consulta anota (GET /api/agenda): nome do combo e se a sessão avulsa já foi vendida.
         "combo_nome": getattr(ag, "combo_nome", None),
+        "combo_usadas": getattr(ag, "combo_usadas", None),  # saldo junto do agendamento: "combo 2/5" (seção 11.3)
+        "combo_total": getattr(ag, "combo_total", None),
         "venda_registrada": getattr(ag, "venda_registrada", None),
     }
 
