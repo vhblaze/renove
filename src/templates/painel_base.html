@@ -1,15 +1,16 @@
 {% extends "base.html" %}
 {% load static %}
+{% block cor_tema %}#2e2723{% endblock %}
 {% block topo %}
-<header class="topo">
-  <a class="marca" href="/painel/">Renove</a>
+<header class="topo painel">
+  <a class="marca" href="/painel/">{% include "partes/marca.html" %}Renove</a>
   <nav aria-label="Menu da Ana">
-    <a href="/painel/">Agenda</a>
+    <a href="/painel/"{% if request.path == "/painel/" %} aria-current="page"{% endif %}>Agenda</a>
     {# Frente 4: contador de pedidos pendentes em TODAS as telas da Ana (RF-10, R-01) #}
-    <a href="/painel/pedidos/">Pedidos <span class="contador" id="contador-pendentes" hidden></span></a>
-    <a href="/painel/clientes/">Clientes</a>
-    <a href="/painel/gestao/">Gestão</a>
-    <a href="/painel/configuracao/">Configuração</a>
+    <a href="/painel/pedidos/"{% if "/painel/pedidos/" in request.path %} aria-current="page"{% endif %}>Pedidos <span class="contador" id="contador-pendentes" hidden></span></a>
+    <a href="/painel/clientes/"{% if "/painel/clientes/" in request.path %} aria-current="page"{% endif %}>Clientes</a>
+    <a href="/painel/gestao/"{% if "/painel/gestao/" in request.path %} aria-current="page"{% endif %}>Gestão</a>
+    <a href="/painel/configuracao/"{% if "/painel/configuracao/" in request.path %} aria-current="page"{% endif %}>Configuração</a>
     <button type="button" class="link" id="sair">Sair</button>
   </nav>
 </header>
